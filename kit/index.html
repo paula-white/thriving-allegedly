@@ -102,6 +102,7 @@
   .shot img { display: block; width: 100%; height: auto; }
   .shot figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 6px 14px; }
   .shot figcaption b { font: 400 18px/1 var(--d); text-transform: uppercase; }
+  .shots.posters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pending { aspect-ratio: 1206 / 2622; border: 1px dashed var(--line); border-radius: 18px; display: flex; align-items: flex-end; padding: 16px; font: italic 18px var(--ed); color: var(--soft); }
 
   /* 05 Contact */
@@ -145,7 +146,6 @@
     <a href="#posters"><em>04</em>Posters</a>
     <a href="#contact"><em>05</em>Contact</a>
   </div>
-  <div class="soon">Posters coming soon.</div>
 </nav>
 
 <main>
@@ -201,17 +201,17 @@
   <section id="posters">
     <header>
       <span class="num">04</span><h2>Posters</h2>
-      <p class="kicker">Posters from the app.<br><span>Coming soon.</span></p>
+      <p class="kicker">Eight posters from the app.<br><span>Full-size PNGs, 1440 × 2560.</span></p>
     </header>
-    <p class="note">Full-size posters, without the app interface.</p>
-    <div class="shots">
-      <!-- Swap a pending figure for:
-      <figure class="shot"><a class="screen" href="/kit/assets/poster-1.png" download><img src="/kit/assets/poster-1-web.jpg" alt="Poster: …"></a><figcaption><b>Poster</b><a class="pill ask" href="/kit/assets/poster-1.png" download>PNG ↓</a></figcaption></figure> -->
-      <figure class="shot"><div class="pending">Coming soon</div><figcaption><b>Poster</b></figcaption></figure>
-      <figure class="shot"><div class="pending">Coming soon</div><figcaption><b>Poster</b></figcaption></figure>
-      <figure class="shot"><div class="pending">Coming soon</div><figcaption><b>Poster</b></figcaption></figure>
-      <figure class="shot"><div class="pending">Coming soon</div><figcaption><b>Poster</b></figcaption></figure>
-      <figure class="shot"><div class="pending">Coming soon</div><figcaption><b>Poster</b></figcaption></figure>
+    <div class="shots posters">
+      <figure class="shot"><a class="screen" href="/kit/assets/poster-1-orange.png" download><img src="/kit/assets/poster-1-orange-web.jpg" alt="Poster: If life gives you lemons, enquire about the Amalfi Coast." width="720" height="1280" loading="lazy"></a><figcaption><b>Orange</b><a class="pill ask" href="/kit/assets/poster-1-orange.png" download>PNG ↓</a></figcaption></figure>
+      <figure class="shot"><a class="screen" href="/kit/assets/poster-2-blue.png" download><img src="/kit/assets/poster-2-blue-web.jpg" alt="Poster: You can want a superyacht and still have a wonderful afternoon on a pool noodle." width="720" height="1280" loading="lazy"></a><figcaption><b>Blue</b><a class="pill ask" href="/kit/assets/poster-2-blue.png" download>PNG ↓</a></figcaption></figure>
+      <figure class="shot"><a class="screen" href="/kit/assets/poster-3-red.png" download><img src="/kit/assets/poster-3-red-web.jpg" alt="Poster: Not having a plan is technically keeping your options open. Very strategic of you." width="720" height="1280" loading="lazy"></a><figcaption><b>Red</b><a class="pill ask" href="/kit/assets/poster-3-red.png" download>PNG ↓</a></figcaption></figure>
+      <figure class="shot"><a class="screen" href="/kit/assets/poster-4-mint.png" download><img src="/kit/assets/poster-4-mint-web.jpg" alt="Poster: Wrong turns have found some excellent restaurants. Remember that next time plans go sideways." width="720" height="1280" loading="lazy"></a><figcaption><b>Mint</b><a class="pill ask" href="/kit/assets/poster-4-mint.png" download>PNG ↓</a></figcaption></figure>
+      <figure class="shot"><a class="screen" href="/kit/assets/poster-5-yellow.png" download><img src="/kit/assets/poster-5-yellow-web.jpg" alt="Poster: In a world increasingly run by algorithms, being gloriously unpredictable is practically a competitive advantage." width="720" height="1280" loading="lazy"></a><figcaption><b>Yellow</b><a class="pill ask" href="/kit/assets/poster-5-yellow.png" download>PNG ↓</a></figcaption></figure>
+      <figure class="shot"><a class="screen" href="/kit/assets/poster-6-teal.png" download><img src="/kit/assets/poster-6-teal-web.jpg" alt="Poster: Being genuinely interested in other people makes you rather interesting yourself. A loophole, but a lovely one." width="720" height="1280" loading="lazy"></a><figcaption><b>Teal</b><a class="pill ask" href="/kit/assets/poster-6-teal.png" download>PNG ↓</a></figcaption></figure>
+      <figure class="shot"><a class="screen" href="/kit/assets/poster-7-magenta.png" download><img src="/kit/assets/poster-7-magenta-web.jpg" alt="Poster: Difficult to have a career crisis when you're horizontal in the Pacific." width="720" height="1280" loading="lazy"></a><figcaption><b>Magenta</b><a class="pill ask" href="/kit/assets/poster-7-magenta.png" download>PNG ↓</a></figcaption></figure>
+      <figure class="shot"><a class="screen" href="/kit/assets/poster-8-purple.png" download><img src="/kit/assets/poster-8-purple-web.jpg" alt="Poster: Being unavailable is not a moral failing. Even the internet occasionally goes offline." width="720" height="1280" loading="lazy"></a><figcaption><b>Purple</b><a class="pill ask" href="/kit/assets/poster-8-purple.png" download>PNG ↓</a></figcaption></figure>
     </div>
   </section>
 

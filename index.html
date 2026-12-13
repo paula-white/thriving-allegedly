@@ -14,9 +14,9 @@
 <meta name="theme-color" content="#2D2E2C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
-  /* The app's opening screen: roaming lava on charcoal, the warped wordmark,
+  /* The app's opening screen: roaming lava on charcoal, the chrome wordmark,
      and a line at the bottom. */
   :root {
     --charcoal: #2D2E2C;
@@ -27,6 +27,21 @@
   html, body { margin: 0; height: 100%; background: var(--charcoal); color-scheme: dark; }
   body { overflow: hidden; }
   #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  /* The chrome wordmark, rendered in Spline straight on, given life here: a slow
+     float with a slight turn, and a soft light sweeping across the letters. */
+  #logo { position: fixed; left: 50%; top: 46%; width: min(86vw, 88vh, 800px); aspect-ratio: 1326 / 643;
+    transform: translate(-50%, -50%); pointer-events: none; perspective: 900px; }
+  #logo .float { position: absolute; inset: 0; animation: float 7s ease-in-out infinite; }
+  #logo img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 12px rgba(45, 46, 44, 0.5)); }
+  #logo .sheen { position: absolute; inset: 0;
+    -webkit-mask: url(/thriving-logo.png) center / 100% 100% no-repeat; mask: url(/thriving-logo.png) center / 100% 100% no-repeat;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0) 58%) no-repeat;
+    background-size: 250% 100%; mix-blend-mode: screen; animation: sheen 7s ease-in-out infinite; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotateY(-1.5deg) rotateX(0.6deg); }
+    50% { transform: translateY(-8px) rotateY(1.5deg) rotateX(-0.6deg); }
+  }
+  @keyframes sheen { 0% { background-position: 110% 0; } 55%, 100% { background-position: -10% 0; } }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* The app's scrolling tagline: one line drifting right to left on a loop. */
   .soon {
@@ -45,12 +60,15 @@
   @media (prefers-reduced-motion: reduce) {
     .soon { text-align: center; }
     .track { animation: none; }
+    #logo .float { animation: none; }
+    #logo .sheen { display: none; }
   }
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
+<div id="logo" aria-hidden="true"><div class="float"><img src="/thriving-logo.png" alt=""><div class="sheen"></div></div></div>
 <h1>Thriving, allegedly</h1>
 <p class="soon" aria-label="Coming soon"><span class="track" id="track" aria-hidden="true"></span></p>
 
@@ -80,8 +98,7 @@
   addEventListener("resize", build);
 })();
 
-// Ported from the app's LavaLamp.metal: posterLava for the background and
-// wordmarkWarp bending the wordmark as one sheet, on the same clock.
+// Ported from the app's LavaLamp.metal: posterLava for the background.
 (function () {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.getElementById("stage");
@@ -93,12 +110,9 @@
     precision highp float;
     uniform float time;
     uniform vec2 size;
-    uniform sampler2D word;
-    uniform vec4 sheet; // x, y, width, height in pixels, top-left origin
     const vec3 base = vec3(0.176, 0.180, 0.173);
     const vec3 lime = vec3(0.875, 1.0, 0.0);
     const vec3 yellow = vec3(0.957, 1.0, 0.239);
-    const float PI = 3.14159265;
 
     float grain(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
     vec2 warp(vec2 q, float t){
@@ -136,42 +150,12 @@
       return mix(base, blob, shape);
     }
 
-    // Where in the flat wordmark this pixel of the bent sheet comes from.
-    vec2 wordmarkWarp(vec2 p, float t, vec2 s){
-      float nx = clamp(p.x / s.x, 0.0, 1.0);
-      float ny = clamp(p.y / s.y, 0.0, 1.0);
-      float breath = sin(t * 0.42 + 0.55);
-      float along = nx + 0.08 * sin(t * 0.31);
-      float amplitude = s.y * (0.058 + 0.016 * breath);
-      float curve = max(sin(along * PI), 0.0) * amplitude;
-      float slope = cos(along * PI) * amplitude * PI / s.x;
-      float widthPulse = 0.08 * breath + 0.04 * sin(nx * PI + t * 0.37);
-      float heightPulse = -0.07 * breath + 0.05 * sin(nx * 2.0 * PI + t * 0.51);
-      float midY = s.y * 0.5;
-      float fromMid = p.y - midY;
-      float sx = s.x * (0.5 + (nx - 0.5) * (1.0 - widthPulse));
-      sx += fromMid * slope * 0.28;
-      sx += sin(ny * 6.5 + t * 0.46) * s.x * 0.007;
-      float sy = midY + fromMid * (1.0 - heightPulse) + curve;
-      sy += sin(nx * 7.5 + t * 0.64) * s.y * 0.018;
-      return vec2(sx, sy);
-    }
-
     void main(){
       vec2 pos = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
       // The lava starts from the app's moulded-together moment.
       vec3 col = lava(pos, time + 14.0);
       col += (grain(floor(pos * 1.35)) - 0.5) * 0.028;
       col = clamp(col, 0.0, 1.0);
-
-      vec2 local = pos - sheet.xy;
-      if (all(greaterThanEqual(local, vec2(0.0))) && all(lessThan(local, sheet.zw))) {
-        vec2 uv = wordmarkWarp(local, time, sheet.zw) / sheet.zw;
-        if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) {
-          vec4 w = texture2D(word, uv); // premultiplied
-          col = col * (1.0 - w.a) + w.rgb;
-        }
-      }
       gl_FragColor = vec4(col, 1.0);
     }`;
 
@@ -194,69 +178,6 @@
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const uTime = gl.getUniformLocation(prog, "time");
   const uSize = gl.getUniformLocation(prog, "size");
-  const uSheet = gl.getUniformLocation(prog, "sheet");
-
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  gl.uniform1i(gl.getUniformLocation(prog, "word"), 0);
-
-  // The lockup as in KineticWordmark: two stacked lines of Anton, pulled
-  // together, with padding around it so the sheet has room to bend.
-  const font = size => `400 ${size}px Anton, Impact, "Arial Narrow", sans-serif`;
-  function drawWordmark(dpr) {
-    const vw = innerWidth, vh = innerHeight;
-    const target = Math.min(vw * 0.48, vh * 0.63, 550) * dpr;
-    const ctx = document.createElement("canvas").getContext("2d");
-    ctx.font = font(100);
-    if ("letterSpacing" in ctx) ctx.letterSpacing = "-3px";
-    const per100 = ctx.measureText("ALLEGEDLY").width;
-    const size = 100 * target / per100;
-
-    ctx.font = font(size);
-    const m = ctx.measureText("ALLEGEDLY");
-    const ascent = m.fontBoundingBoxAscent ?? size * 1.2;
-    const descent = m.fontBoundingBoxDescent ?? size * 0.3;
-    const pitch = ascent + descent - size * 0.30;
-    const padX = size * 0.32, padY = size * 0.96;
-    const width = Math.ceil(target + padX * 2 + size * 0.8);
-    const height = Math.ceil(ascent + descent + pitch + padY * 2);
-
-    const c = ctx.canvas;
-    c.width = width;
-    c.height = height;
-    ctx.font = font(size);
-    if ("letterSpacing" in ctx) ctx.letterSpacing = `${-size * 0.03}px`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#FFF9EB";
-    // A soft charcoal glow keeps the words clear wherever a blob drifts.
-    ctx.shadowColor = "rgba(45, 46, 44, 0.55)";
-    ctx.shadowBlur = size * 0.25;
-    const top = padY + ascent;
-    ctx.fillText("THRIVING,", width / 2, top);
-    ctx.fillText("ALLEGEDLY", width / 2, top + pitch);
-    // ™, small and level with the tops of the capitals, just past the Y.
-    const caps = m.actualBoundingBoxAscent ?? size * 0.75;
-    ctx.font = font(size * 0.22);
-    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText("™", width / 2 + m.width / 2 + size * 0.06, top + pitch - caps * 0.97);
-
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-
-    // Centred a little above the middle, leaving the bottom for the line.
-    const x = (canvas.width - width) / 2;
-    const y = (canvas.height - height) / 2 - canvas.height * 0.04;
-    gl.uniform4f(uSheet, x, y, width, height);
-  }
 
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -264,10 +185,9 @@
     canvas.height = Math.round(innerHeight * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uSize, canvas.width, canvas.height);
-    drawWordmark(dpr);
   }
 
-  // A posed still under Reduce Motion, with the arch already in frame.
+  // A posed still under Reduce Motion.
   const restingTime = 2.2;
   let start = performance.now();
   function draw(now) {
@@ -276,12 +196,10 @@
     if (!reduceMotion) requestAnimationFrame(draw);
   }
 
-  document.fonts.load(font(100)).finally(() => {
-    resize();
-    addEventListener("resize", () => { resize(); if (reduceMotion) draw(0); });
-    start = performance.now();
-    requestAnimationFrame(draw);
-  });
+  resize();
+  addEventListener("resize", () => { resize(); if (reduceMotion) draw(0); });
+  start = performance.now();
+  requestAnimationFrame(draw);
 })();
 </script>
 </body>

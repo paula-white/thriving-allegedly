@@ -25,6 +25,7 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 24px; color-scheme: dark; }
+  @media (max-width: 1000px) { html { scroll-padding-top: 88px; } }
   body { margin: 0; background: var(--dark); color: var(--light); font: 15px/1.55 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   ::selection { background: var(--acc); color: var(--dark); }
@@ -42,6 +43,7 @@
   nav .links a.on { background: var(--acc); color: var(--dark); outline: 1px dashed color-mix(in srgb, var(--dark) 85%, transparent); outline-offset: -4px; }
   nav .links a.on em { color: var(--dark); }
   nav .soon { margin-top: auto; font: italic 17px var(--ed); color: var(--soft); }
+  nav .menu { display: none; }
 
   main { padding: 0 72px 72px; min-width: 0; }
   section { padding: 88px 0; border-bottom: 1px solid var(--line); }
@@ -122,15 +124,46 @@
   @media (max-width: 1000px) {
     .logos { grid-template-columns: 1fr; }
     .wrap { grid-template-columns: 1fr; }
-    nav { position: static; height: auto; padding: 20px; }
-    nav .sub { margin-bottom: 16px; }
-    nav .links { display: flex; flex-wrap: wrap; }
+    /* A slim bar with a menu button; the sections drop down beneath it. */
+    nav { position: sticky; top: 0; z-index: 10; height: auto; padding: 14px 20px; border-right: 0; border-bottom: 1px solid var(--line);
+      background: var(--dark); display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; }
+    nav .wm { font-size: 22px; margin: 0; }
+    nav .sub { margin: 0; font-size: 18px; align-self: end; padding-bottom: 2px; }
+    nav .menu { display: grid; place-content: center; gap: 5px; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
+      background: var(--acc); cursor: pointer; outline: 1px dashed color-mix(in srgb, var(--dark) 85%, transparent); outline-offset: -4px; }
+    nav .menu span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--dark); transition: transform .2s, opacity .2s; }
+    nav.open .menu span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    nav.open .menu span:nth-child(2) { opacity: 0; }
+    nav.open .menu span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    nav .links { display: none; grid-column: 1 / -1; flex-direction: column; gap: 2px; padding: 14px 0 6px; }
+    nav.open .links { display: flex; }
+    nav .links a { font-size: 22px; padding: 12px 16px; }
     nav .soon { display: none; }
     main { padding: 0 20px 48px; }
     .tiles { grid-template-columns: repeat(2, 1fr); }
     .icon-card { grid-template-columns: 1fr; max-width: 360px; }
     .facts li { grid-template-columns: 1fr; gap: 6px; }
-    .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .shots, .shots.posters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (max-width: 600px) {
+    /* Nothing may push the page wider than the phone. */
+    .wrap { grid-template-columns: minmax(0, 1fr); }
+    section { padding: 56px 0; }
+    section:first-child { padding-top: 40px; }
+    header { margin-bottom: 32px; }
+    .kicker { font-size: 24px; }
+    .tile { padding: 20px 16px 16px; border-radius: 18px; }
+    .tile b { font-size: 44px; }
+    .story p { font-size: 22px; }
+    .icon-card { padding: 20px; gap: 24px; }
+    .logo figcaption, .shot figcaption { flex-wrap: wrap; align-items: flex-start; }
+    .shot { border-radius: 18px; padding: 8px 8px 0; }
+    .shot .screen { border-radius: 12px; }
+    .shot figcaption { padding: 10px 4px 12px; gap: 6px; }
+    .shot figcaption b { font-size: 16px; }
+    h3 { margin-top: 48px; font-size: 21px; }
+    .contact a.mail { font-size: 22px; overflow-wrap: anywhere; }
+    .cta { font-size: 19px; padding-left: 22px; }
   }
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -140,7 +173,8 @@
 <nav>
   <a class="wm" href="/"><span>thriving,</span><span>allegedly<sup>™</sup></span></a>
   <div class="sub">Media kit</div>
-  <div class="links">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="kit-links" aria-label="Menu"><span></span><span></span><span></span></button>
+  <div class="links" id="kit-links">
     <a href="#about"><em>01</em>About</a>
     <a href="#icon"><em>02</em>Icon</a>
     <a href="#logo"><em>03</em>Logo</a>
@@ -243,6 +277,17 @@
 </div>
 
 <script>
+// The menu button on phones and tablets: opens the section list, and closes it
+// on a pick, on Escape, or on a second tap.
+(function () {
+  const nav = document.querySelector("nav");
+  const button = nav.querySelector(".menu");
+  const set = open => { nav.classList.toggle("open", open); button.setAttribute("aria-expanded", open); button.setAttribute("aria-label", open ? "Close menu" : "Menu"); };
+  button.addEventListener("click", () => set(!nav.classList.contains("open")));
+  nav.querySelectorAll(".links a").forEach(a => a.addEventListener("click", () => set(false)));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { set(false); button.focus(); } });
+})();
+
 // Highlight the section in view, the same way the design system page does.
 // Instant switch, no animation.
 (function () {

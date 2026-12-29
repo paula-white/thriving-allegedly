@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Thriving, allegedly">
 <meta property="og:description" content="Your daily dose of questionable optimism.">
-<meta name="theme-color" content="#2D2E2C">
+<meta name="theme-color" content="#1C2129">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
      buttons come last). Four lines, then the App Store. On a laptop it runs in a
      phone beside the download; on a phone it is the whole screen. */
   :root {
-    --charcoal: #2D2E2C;
+    --charcoal: #1C2129;
     --off-white: #FFF9EB;
     --yellow: #F4FF3D;
     --serif: "Instrument Serif", Georgia, serif;
@@ -45,7 +45,7 @@
   .intro { flex: 0 1 560px; min-width: 0; display: flex; flex-direction: column; gap: clamp(20px, 3.2vh, 36px); }
   .wordmark { width: 100%; max-width: min(560px, 60vh); aspect-ratio: 1326 / 643; perspective: 900px; position: relative; }
   .wordmark .float { position: absolute; inset: 0; animation: float 7s ease-in-out infinite; }
-  .wordmark img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 12px rgba(45, 46, 44, 0.5)); }
+  .wordmark img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 12px rgba(28, 33, 41, 0.5)); }
   .wordmark .sheen { position: absolute; inset: 0;
     -webkit-mask: url(/thriving-logo.png) center / 100% 100% no-repeat; mask: url(/thriving-logo.png) center / 100% 100% no-repeat;
     background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0) 58%) no-repeat;
@@ -53,11 +53,11 @@
   @keyframes float { 0%, 100% { transform: translateY(0) rotateY(-1.5deg) rotateX(0.6deg); } 50% { transform: translateY(-8px) rotateY(1.5deg) rotateX(-0.6deg); } }
   @keyframes sheen { 0% { background-position: 110% 0; } 55%, 100% { background-position: -10% 0; } }
   .tagline { margin: 0; font-family: var(--serif); font-style: italic; text-transform: uppercase; font-size: clamp(28px, 4.4vh, 42px); line-height: 1.1; color: var(--yellow);
-    text-shadow: 0 0 10px rgba(45, 46, 44, 0.55), 0 0 4px rgba(45, 46, 44, 0.35); }
+    text-shadow: 0 0 10px rgba(28, 33, 41, 0.55), 0 0 4px rgba(28, 33, 41, 0.35); }
   .get { display: flex; align-items: center; gap: 20px; }
   .qr { flex: none; width: clamp(96px, 14vh, 128px); aspect-ratio: 1; border-radius: 16px; background: var(--off-white); color: var(--charcoal);
     display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 600; padding: 10px; }
-  .get p { margin: 0 0 12px; font-size: 15px; line-height: 1.4; text-shadow: 0 0 8px rgba(45, 46, 44, 0.8); }
+  .get p { margin: 0 0 12px; font-size: 15px; line-height: 1.4; text-shadow: 0 0 8px rgba(28, 33, 41, 0.8); }
   .store { display: inline-flex; flex-direction: column; justify-content: center; height: 48px; padding: 0 18px; border-radius: 10px;
     background: #000; color: #fff; text-decoration: none; border: 1px solid #A6A6A6; line-height: 1.1; }
   .store small { font-size: 10px; } .store strong { font-size: 19px; font-weight: 600; }
@@ -89,12 +89,12 @@
   @media (max-width: 899px) { .phone-only { display: inline-flex !important; } .home-ui { gap: 14px; } }
   /* The app's Today's wisdom pill: neon, dashed edge, the arrow in a charcoal circle. */
   .pill { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 28px; border-radius: 999px; cursor: pointer;
-    background: var(--yellow); color: var(--charcoal); border: 1px dashed rgba(45, 46, 44, 0.9); }
+    background: var(--yellow); color: var(--charcoal); border: 1px dashed rgba(28, 33, 41, 0.9); }
   .pill span { font-family: var(--anton); font-size: 30px; line-height: 1.1; white-space: nowrap; }
   .pill i { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--charcoal); display: flex; align-items: center; justify-content: center; }
   .count { position: absolute; top: max(20px, env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font: 800 12px/1 var(--ui); letter-spacing: 0.6px; text-transform: uppercase; padding-top: 14px; transition: opacity 0.3s; }
   .phone-mark { position: absolute; left: 24px; right: 24px; top: max(28px, env(safe-area-inset-top)); display: none; transition: opacity 0.3s; }
-  .phone-mark img { width: min(78%, 300px); display: block; margin: 0 auto; filter: drop-shadow(0 0 12px rgba(45, 46, 44, 0.5)); }
+  .phone-mark img { width: min(78%, 300px); display: block; margin: 0 auto; filter: drop-shadow(0 0 12px rgba(28, 33, 41, 0.5)); }
   @media (max-width: 899px) { .phone-mark { display: block; } .count { top: auto; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 210px); } }
 
   /* The poster: the app's Bold look. Anton headline, Instrument Serif punchline,
@@ -116,7 +116,7 @@
   .glass { background: rgba(28, 28, 27, 0.5); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255, 249, 235, 0.18); }
   .round { flex: none; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--off-white); }
   .round b { font: 700 19px/1 var(--ui); }
-  .next { flex: 1; height: 56px; border-radius: 999px; border: 1px dashed rgba(45, 46, 44, 0.9); background: var(--yellow); color: var(--charcoal); cursor: pointer;
+  .next { flex: 1; height: 56px; border-radius: 999px; border: 1px dashed rgba(28, 33, 41, 0.9); background: var(--yellow); color: var(--charcoal); cursor: pointer;
     font-family: var(--anton); font-size: 24px; text-decoration: none; display: flex; align-items: center; justify-content: center; }
   .next[hidden] { display: none; }
   .colours { display: none; padding: 14px; border-radius: 28px; flex-direction: column; gap: 12px; }
@@ -223,7 +223,7 @@ const COMBOS = [
   { bg: "#24F2D2", fg: "#6B13FF", name: "Aqua and purple" },
 ];
 // Home's lava: the app's brand lava, lime and neon yellow on charcoal.
-const HOME = { base: "#2D2E2C", a: "#DFFF00", b: "#F4FF3D", c: "#F4FF3D", scale: 0.72 };
+const HOME = { base: "#1C2129", a: "#DFFF00", b: "#F4FF3D", c: "#F4FF3D", scale: 0.72 };
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);

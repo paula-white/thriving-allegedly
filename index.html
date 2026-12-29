@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Thriving, allegedly">
 <meta property="og:description" content="Coming soon.">
-<meta name="theme-color" content="#2D2E2C">
+<meta name="theme-color" content="#1C2129">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
   /* The app's opening screen: roaming lava on charcoal, the chrome wordmark,
      and a line at the bottom. */
   :root {
-    --charcoal: #2D2E2C;
+    --charcoal: #1C2129;
     --yellow: #F4FF3D;
     --serif: "Instrument Serif", Georgia, serif;
   }
@@ -32,7 +32,7 @@
   #logo { position: fixed; left: 50%; top: 46%; width: min(86vw, 88vh, 800px); aspect-ratio: 1326 / 643;
     transform: translate(-50%, -50%); pointer-events: none; perspective: 900px; }
   #logo .float { position: absolute; inset: 0; animation: float 7s ease-in-out infinite; }
-  #logo img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 12px rgba(45, 46, 44, 0.5)); }
+  #logo img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 12px rgba(28, 33, 41, 0.5)); }
   #logo .sheen { position: absolute; inset: 0;
     -webkit-mask: url(/thriving-logo.png) center / 100% 100% no-repeat; mask: url(/thriving-logo.png) center / 100% 100% no-repeat;
     background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0) 58%) no-repeat;
@@ -50,7 +50,7 @@
     margin: 0; overflow: hidden; white-space: nowrap;
     font-family: var(--serif); font-style: italic; text-transform: uppercase;
     font-size: clamp(30px, 9.6vw, 42px); line-height: 1.7; color: var(--yellow);
-    text-shadow: 0 0 10px rgba(45, 46, 44, 0.55), 0 0 4px rgba(45, 46, 44, 0.35);
+    text-shadow: 0 0 10px rgba(28, 33, 41, 0.55), 0 0 4px rgba(28, 33, 41, 0.35);
   }
   .track { display: inline-block; will-change: transform; animation: drift var(--duration, 6s) linear infinite; }
   .unit { display: inline-block; padding-right: 0.3em; }
@@ -110,7 +110,7 @@
     precision highp float;
     uniform float time;
     uniform vec2 size;
-    const vec3 base = vec3(0.176, 0.180, 0.173);
+    const vec3 base = vec3(0.110, 0.129, 0.161);
     const vec3 lime = vec3(0.875, 1.0, 0.0);
     const vec3 yellow = vec3(0.957, 1.0, 0.239);
 

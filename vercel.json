@@ -1,4 +1,17 @@
 {
   "buildCommand": "echo static site, nothing to build",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.thrivingallegedly.com"
+        }
+      ],
+      "destination": "https://thrivingallegedly.com/$1",
+      "permanent": true
+    }
+  ]
 }

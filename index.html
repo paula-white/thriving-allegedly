@@ -39,7 +39,7 @@
     --soft: color-mix(in srgb, var(--light) 66%, transparent);
     --line: color-mix(in srgb, var(--light) 14%, transparent);
     --card: color-mix(in srgb, var(--light) 5%, var(--charcoal));
-    --phone-h: min(780px, calc(100svh - 72px));
+    --phone-h: min(700px, calc(100svh - 120px));
     --phone-w: calc(var(--phone-h) * 0.4874);
   }
   * { box-sizing: border-box; }
@@ -51,11 +51,11 @@
   :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 
   /* ---- Opening screen ---- */
-  .hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 560px) auto; align-items: center; justify-content: center;
+  .hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 480px) auto; align-items: center; justify-content: center;
     gap: clamp(40px, 7vw, 120px); padding: 36px clamp(28px, 5vw, 80px); }
   .intro { display: flex; flex-direction: column; gap: clamp(22px, 3.4vh, 36px); }
   h1 { margin: 0; }
-  .wordmark { display: block; width: 100%; max-width: 540px; aspect-ratio: 1326 / 643; perspective: 900px; position: relative; }
+  .wordmark { display: block; width: 100%; max-width: 460px; aspect-ratio: 1326 / 643; perspective: 900px; position: relative; }
   .wordmark .float { position: absolute; inset: 0; animation: float 7s ease-in-out infinite; }
   .wordmark img { width: 100%; height: 100%; display: block; }
   .wordmark .sheen { position: absolute; inset: 0;
@@ -189,10 +189,10 @@
   footer small { width: 100%; color: var(--soft); font-size: 13px; }
 
   @media (max-width: 900px) {
-    :root { --phone-w: min(86vw, 380px); --phone-h: calc(var(--phone-w) / 0.4874); }
+    :root { --phone-w: min(80vw, 340px); --phone-h: calc(var(--phone-w) / 0.4874); }
     .hero { grid-template-columns: 1fr; justify-items: center; align-content: start; min-height: 0; text-align: center; padding: 48px 22px 64px; gap: 44px; }
     .intro { align-items: center; }
-    .wordmark { max-width: 86vw; }
+    .wordmark { max-width: 78vw; }
     .qr { display: none; }
     .get { justify-content: center; }
     .wrap { padding: 0 22px; }

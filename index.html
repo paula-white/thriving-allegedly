@@ -127,7 +127,7 @@
   /* The poster: the Bold look. Anton headline, Instrument Serif punchline, left aligned. */
   .poster { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
   .words { position: absolute; left: 30px; right: 30px; top: 45%; transform: translateY(-50%); }
-  .headline { margin: 0; font-family: var(--display); font-weight: 400; letter-spacing: -.02em; line-height: 1.14; }
+  .headline { margin: 0; font-family: var(--display); font-weight: 400; letter-spacing: -.02em; line-height: 1.24; }
   .headline .w { display: inline-block; opacity: 0; }
   .punch { margin: .5em 0 0; font: italic 400 28px/1.18 var(--serif); }
   .punch .c { opacity: 0; }
@@ -597,9 +597,9 @@ async function share() {
     out.push(row); return out;
   };
   const head = wrap(line, `${size}px Anton`), punch = wrap(sub, `italic ${sub2}px 'Instrument Serif'`);
-  let y = h * 0.45 - (head.length * size * 1.14 + sub2 * 0.6 + punch.length * sub2 * 1.22) / 2;
+  let y = h * 0.45 - (head.length * size * 1.24 + sub2 * 0.6 + punch.length * sub2 * 1.22) / 2;
   g.fillStyle = c.fg; g.textBaseline = "top";
-  g.font = `${size}px Anton`; head.forEach((r) => { g.fillText(r, pad, y); y += size * 1.14; });
+  g.font = `${size}px Anton`; head.forEach((r) => { g.fillText(r, pad, y); y += size * 1.24; });
   y += sub2 * 0.6;
   g.font = `italic ${sub2}px 'Instrument Serif'`; punch.forEach((r) => { g.fillText(r, pad, y); y += sub2 * 1.22; });
   g.globalAlpha = 0.7; g.font = `${Math.round(w * 0.04)}px Anton`;

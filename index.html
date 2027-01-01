@@ -67,7 +67,7 @@
   .tagline { margin: 0; font: italic 400 clamp(28px, 3.2vw, 42px)/1.08 var(--serif); text-transform: uppercase; color: var(--yellow); }
   .lede { margin: 0; color: var(--soft); max-width: 40ch; }
   .get { display: flex; align-items: center; gap: 22px; }
-  .qr { flex: none; width: 112px; height: 112px; border-radius: 16px; background: var(--light); padding: 8px; }
+  .qr { flex: none; width: 104px; height: 104px; }
   .qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
   .get small { display: block; margin-top: 12px; color: var(--soft); font-size: 14px; }
   /* The press kit's yellow button. */
@@ -89,6 +89,7 @@
   #app { position: absolute; left: 0; top: 0; width: 393px; height: 852px; transform-origin: 0 0; overflow: hidden; background: var(--charcoal);
     font-family: var(--ui); color: var(--light); user-select: none; -webkit-user-select: none; }
   #lava, #camo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #camo { object-fit: cover; }
   #camo { opacity: 0; transition: opacity .7s ease-in-out; }
   #camo.on { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) { #camo.on { animation: melt 13s ease-in-out infinite alternate; } }
@@ -223,7 +224,7 @@
       <div class="screen">
         <div id="app" aria-label="Try the app" role="region">
           <canvas id="lava" aria-hidden="true"></canvas>
-          <canvas id="camo" aria-hidden="true"></canvas>
+          <img id="camo" alt="" aria-hidden="true">
           <div id="dim"></div>
           <div class="island" aria-hidden="true"></div>
           <div class="status" aria-hidden="true">
@@ -354,7 +355,8 @@
 // headline's lines rise, the punchline types, the controls come last), and the
 // revealed screen's controls: save, share, react, colours, shuffle. ----
 
-// Four lines from the press kit posters, with colour combos from the app (all AA).
+// Four lines from the press kit posters, on four of the app's Vivid combos (all AA),
+// each with its camo exported from the app (assets/camo-N.jpg).
 const LINES = [
   ["Caviar is just fish eggs with an excellent publicist.", "Never underestimate good positioning. Especially your own."],
   ["Wrong turns have found some excellent restaurants.", "Remember that next time plans go sideways."],
@@ -362,11 +364,15 @@ const LINES = [
   ["Being genuinely interested in other people makes you rather interesting yourself.", "A loophole, but a lovely one."],
 ];
 const COMBOS = [
-  { bg: "#7A1CFF", fg: "#F4FF3D", name: "Violet and yellow" },
-  { bg: "#050570", fg: "#1FF487", name: "Navy and mint" },
-  { bg: "#1652FF", fg: "#D5F861", name: "Blue and lime" },
-  { bg: "#24F2D2", fg: "#6B13FF", name: "Aqua and purple" },
+  { bg: "#7A1FFF", fg: "#7DFFC4", camo: "/assets/camo-1.jpg", name: "Mint on violet" },
+  { bg: "#050570", fg: "#1FF487", camo: "/assets/camo-2.jpg", name: "Mint on navy" },
+  { bg: "#5F278B", fg: "#E9F95B", camo: "/assets/camo-3.jpg", name: "Lime on purple" },
+  { bg: "#F0F504", fg: "#236EAF", camo: "/assets/camo-4.jpg", name: "Blue on yellow" },
 ];
+// Load the first print straight away and the rest once the page has settled.
+const camoImages = COMBOS.map((c, i) => { const img = new Image(); if (i === 0) img.src = c.camo; return img; });
+addEventListener("load", () => setTimeout(() => camoImages.forEach((img, i) => { if (!img.src) img.src = COMBOS[i].camo; }), 1500));
+function setCamo(i) { $("camo").src = COMBOS[i].camo; $("camo").style.background = COMBOS[i].bg; }
 // The app's everyday reactions.
 const EMOJI = ["🔥", "🫠", "💯", "💖", "🙌", "🥂"];
 // Home's lava: the brand lava, lime and neon yellow on grey navy.
@@ -455,40 +461,6 @@ function makeLava(canvas) {
   return { resize, draw };
 }
 
-// ---- Camo: the poster's print, drawn once per colour combo. Patches in three
-// tones of the background, a little of the type's colour in the lightest. ----
-function seeded(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
-function drawCamo(canvas, c, seed = 7) {
-  const w = canvas.width, h = canvas.height, g = canvas.getContext("2d");
-  const bg = hex(c.bg), fg = hex(c.fg);
-  const tones = [mix(bg, [0, 0, 0], 0.16), mix(bg, fg, 0.14), mix(bg, [1, 1, 1], 0.1)];
-  g.fillStyle = c.bg; g.fillRect(0, 0, w, h);
-  const rand = seeded(seed);
-  const unit = w / 393;
-  tones.forEach((tone, layer) => {
-    g.fillStyle = toHex(tone);
-    for (let i = 0; i < 26; i++) {
-      const cx = rand() * w, cy = rand() * h, r = (38 + rand() * 46) * unit * (1 - layer * 0.15);
-      const pts = [];
-      const n = 9;
-      for (let k = 0; k < n; k++) {
-        const a = (k / n) * Math.PI * 2, rr = r * (0.6 + rand() * 0.6);
-        pts.push([cx + Math.cos(a) * rr * 1.35, cy + Math.sin(a) * rr]);
-      }
-      g.beginPath();
-      const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-      let m = mid(pts[n - 1], pts[0]);
-      g.moveTo(m[0], m[1]);
-      for (let k = 0; k < n; k++) { const p = pts[k], q = pts[(k + 1) % n], mm = mid(p, q); g.quadraticCurveTo(p[0], p[1], mm[0], mm[1]); }
-      g.fill();
-    }
-  });
-  // Fine grain, as on the app's prints.
-  const img = g.getImageData(0, 0, w, h), d = img.data, gr = seeded(seed + 11);
-  for (let i = 0; i < d.length; i += 4) { const n = (gr() - 0.5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-  g.putImageData(img, 0, 0);
-}
-
 // ---- Fit the 393 × 852 pt screen into the frame. ----
 const lava = makeLava($("lava"));
 let scale = 1;
@@ -498,9 +470,6 @@ function fit() {
   app.style.transform = `scale(${scale})`;
   app.style.height = `${box.clientHeight / scale}px`;
   lava && lava.resize(scale);
-  const camo = $("camo"), dpr = Math.min(devicePixelRatio || 1, 2) * scale;
-  camo.width = Math.round(393 * dpr); camo.height = Math.round(852 * dpr);
-  drawCamo(camo, COMBOS[combo]);
 }
 
 // ---- State. ----
@@ -590,7 +559,7 @@ function reveal() {
   slowFrom = performance.now();
   $("dim").style.transition = "opacity .2s ease-out"; $("dim").style.opacity = 0.4;
   setWords(line, sub);
-  drawCamo($("camo"), COMBOS[combo], 7 + index * 13);
+  setCamo(combo);
   $("poster").hidden = false;
   later(() => {
     $("camo").classList.add("on");
@@ -636,8 +605,15 @@ async function share() {
   const [line, sub] = LINES[index], c = COMBOS[combo];
   const w = 1080, h = 1920, pad = 82;
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-  drawCamo(cv, c, 7 + index * 13);
   const g = cv.getContext("2d");
+  g.fillStyle = c.bg; g.fillRect(0, 0, w, h);
+  const print = camoImages[combo];
+  if (!print.src) print.src = c.camo;
+  await print.decode().catch(() => {});
+  if (print.naturalWidth) {
+    const k = Math.max(w / print.naturalWidth, h / print.naturalHeight);
+    g.drawImage(print, (w - print.naturalWidth * k) / 2, (h - print.naturalHeight * k) / 2, print.naturalWidth * k, print.naturalHeight * k);
+  }
   await Promise.all([document.fonts.load("100px Anton"), document.fonts.load("italic 60px 'Instrument Serif'")]);
   const size = (line.length <= 34 ? 50 : line.length <= 56 ? 44 : 38) * (w / 393), sub2 = 22 * (w / 393);
   const wrap = (text, font) => {
@@ -676,7 +652,7 @@ COMBOS.forEach((c, i) => {
   b.addEventListener("click", () => {
     combo = i;
     document.querySelectorAll(".swatch").forEach((s, k) => s.setAttribute("aria-pressed", String(k === i)));
-    drawCamo($("camo"), c, 7 + index * 13);
+    setCamo(i);
     $("headline").style.color = $("punch").style.color = $("signature").style.color = c.fg;
   });
   $("colours").appendChild(b);

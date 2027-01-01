@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Thriving, allegedly: the chrome wordmark on yellow lava">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Thriving, allegedly", "description": "Your daily dose of optimism. One original line a day, set as a poster you can personalise, keep or share.", "operatingSystem": "iOS", "applicationCategory": "LifestyleApplication", "url": "https://thrivingallegedly.com/", "downloadUrl": "https://apps.apple.com/au/app/thriving-allegedly/id6829671174", "image": "https://thrivingallegedly.com/apple-touch-icon.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "AUD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Thriving, allegedly", "description": "Your daily dose of optimism. One original line a day, set as a poster you can personalise, keep or share.", "operatingSystem": "iOS", "applicationCategory": "LifestyleApplication", "url": "https://thrivingallegedly.com/", "downloadUrl": "https://apps.apple.com/au/app/thriving-allegedly/id6829671174", "image": "https://thrivingallegedly.com/apple-touch-icon.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "AUD"}, "author": {"@type": "Organization", "name": "Thriving Allegedly Pty Ltd", "url": "https://thrivingallegedly.com/"}}</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -32,14 +32,22 @@
     --charcoal: #1C2129;
     --yellow: #F4FF3D;
     --serif: "Instrument Serif", Georgia, serif;
+    --display: Anton, Impact, "Arial Narrow", sans-serif;
+    --light: #FFF9EB;
+    --soft: color-mix(in srgb, var(--light) 66%, transparent);
+    --line: color-mix(in srgb, var(--light) 14%, transparent);
+    --card: color-mix(in srgb, var(--light) 5%, var(--charcoal));
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--charcoal); color-scheme: dark; }
-  body { overflow: hidden; }
-  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  html { background: var(--charcoal); color-scheme: dark; }
+  body { margin: 0; background: var(--charcoal); color: var(--light); font: 17px/1.55 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--yellow); color: var(--charcoal); }
+  /* The opening screen fills the first view; the page carries on below it. */
+  .hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* The chrome wordmark, rendered in Spline straight on, given life here: a slow
      float with a slight turn, and a soft light sweeping across the letters. */
-  #logo { position: fixed; left: 50%; top: 46%; width: min(86vw, 88vh, 800px); aspect-ratio: 1326 / 643;
+  #logo { position: absolute; left: 50%; top: 46%; width: min(86vw, 88vh, 800px); aspect-ratio: 1326 / 643;
     transform: translate(-50%, -50%); pointer-events: none; perspective: 900px; }
   #logo .float { position: absolute; inset: 0; animation: float 7s ease-in-out infinite; }
   #logo img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 12px rgba(28, 33, 41, 0.5)); }
@@ -55,7 +63,7 @@
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Get the app: the press kit's yellow button, with the App Store arrow. */
   .get {
-    position: fixed; left: 50%; transform: translateX(-50%);
+    position: absolute; left: 50%; transform: translateX(-50%);
     bottom: max(32px, calc(env(safe-area-inset-bottom, 0px) + 20px));
     display: inline-flex; align-items: center; gap: 18px; white-space: nowrap;
     background: var(--yellow); color: var(--charcoal); text-decoration: none;
@@ -68,13 +76,54 @@
   .get:active { opacity: .72; }
   /* The tagline, as words Google can read, just above the button. */
   .tagline {
-    position: fixed; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center;
+    position: absolute; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center;
     bottom: calc(max(32px, calc(env(safe-area-inset-bottom, 0px) + 20px)) + 82px);
     font-family: var(--serif); font-style: italic; text-transform: uppercase;
     font-size: clamp(22px, 5.6vw, 34px); line-height: 1.1; color: var(--yellow);
     text-shadow: 0 0 10px rgba(28, 33, 41, 0.55), 0 0 4px rgba(28, 33, 41, 0.35);
   }
   .get:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+  .get.inline { position: static; transform: none; }
+
+  /* Below the opening screen: the press kit's type and cards. */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  .block { padding-block: 104px; border-top: 1px solid var(--line); }
+  .block:first-child { border-top: 0; }
+  .eyebrow { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; }
+  .eyebrow em { font: italic 400 30px/1 var(--serif); color: var(--yellow); }
+  h2 { margin: 0; font: 400 clamp(48px, 7vw, 96px)/.86 var(--display); text-transform: uppercase; letter-spacing: -.02em; }
+  .intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: end; }
+  .big { margin: 0; font: italic 400 clamp(30px, 3.6vw, 46px)/1.08 var(--serif); }
+  .big span { color: var(--yellow); }
+  .intro p.body { margin: 0 0 18px; color: var(--soft); max-width: 46ch; }
+  .intro p.no { margin: 0; font: italic 400 22px/1.25 var(--serif); color: var(--yellow); }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 48px; }
+  .feature { background: var(--card); border-radius: 26px; padding: 30px 28px 28px; }
+  .feature h3 { margin: 0 0 12px; font: 400 26px/1 var(--display); text-transform: uppercase; color: var(--yellow); }
+  .feature p { margin: 0; color: var(--soft); font-size: 16px; }
+  .posters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 48px 0 0; padding: 0; list-style: none; }
+  .posters img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 20px; background: var(--card); }
+  .note { margin: 22px 0 0; font: italic 400 22px/1.25 var(--serif); color: var(--soft); }
+  .cta { text-align: center; }
+  .cta .big { margin: 0 auto 36px; max-width: 16ch; font-size: clamp(40px, 6vw, 72px); color: var(--yellow); text-transform: uppercase; }
+  .cta .small { margin: 22px 0 0; color: var(--soft); font-size: 15px; }
+  footer { border-top: 1px solid var(--line); padding: 40px 0 56px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; }
+  footer .wm { font: 400 26px/1.02 var(--display); color: var(--light); text-decoration: none; }
+  footer .wm span { display: block; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  footer nav a { color: var(--light); text-decoration: none; font: 400 17px/1 var(--display); text-transform: uppercase; }
+  footer nav a:hover { color: var(--yellow); }
+  footer small { width: 100%; color: var(--soft); font-size: 13px; }
+  @media (max-width: 860px) {
+    .wrap { padding: 0 22px; }
+    .block { padding-block: 72px; }
+    .intro { grid-template-columns: 1fr; gap: 28px; }
+    .features { grid-template-columns: 1fr; }
+    .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .posters img { border-radius: 14px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #logo .float { animation: none; }
     #logo .sheen { display: none; }
@@ -83,11 +132,72 @@
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<canvas id="stage" aria-hidden="true"></canvas>
-<div id="logo" aria-hidden="true"><div class="float"><img src="/thriving-logo.png" alt=""><div class="sheen"></div></div></div>
-<h1>Thriving, allegedly</h1>
-<p class="tagline">Your daily dose of optimism.</p>
-<a class="get" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
+<header class="hero">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="logo" aria-hidden="true"><div class="float"><img src="/thriving-logo.png" alt=""><div class="sheen"></div></div></div>
+  <h1>Thriving, allegedly</h1>
+  <p class="tagline">Your daily dose of optimism.</p>
+  <a class="get" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
+</header>
+
+<main>
+  <section class="block wrap" id="about">
+    <div class="eyebrow"><em>01</em><h2>The app</h2></div>
+    <div class="intro">
+      <p class="big">One thought a day.<br><span>Tap to reveal.</span></p>
+      <div>
+        <p class="body">Thriving, allegedly is an independently made iPhone app that brings humour, warmth and a little irreverence to everyday encouragement. One original line a day, set as a poster you can personalise, keep or share.</p>
+        <p class="no">No accounts. No streaks. No endless feed. Made to be put down.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="features">
+    <div class="eyebrow"><em>02</em><h2>What you get</h2></div>
+    <div class="features">
+      <div class="feature"><h3>Your style</h3><p>Pick Swagger, Momentum, Chill or Good Times, and your lines lean that way.</p></div>
+      <div class="feature"><h3>Your schedule</h3><p>Daily, a few times a week, or only when you come looking.</p></div>
+      <div class="feature"><h3>Keep the good ones</h3><p>Tap the heart to save a line. Your saves live in On repeat.</p></div>
+      <div class="feature"><h3>Made for sharing</h3><p>Every line arrives as a poster. Send it to anyone, or post it wherever you like.</p></div>
+      <div class="feature"><h3>On your home screen</h3><p>A widget shows today's line, right where you'll see it.</p></div>
+      <div class="feature"><h3>Art direction encouraged</h3><p>Play with colour, typography and backgrounds until it looks like yours.</p></div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="posters">
+    <div class="eyebrow"><em>03</em><h2>A few lines</h2></div>
+    <ul class="posters">
+      <li><img src="/kit/assets/poster-1-orange-web.jpg" alt="Poster: If life gives you lemons, enquire about the Amalfi Coast." loading="lazy" width="720" height="1280"></li>
+      <li><img src="/kit/assets/poster-2-blue-web.jpg" alt="Poster: Caviar is just fish eggs with an excellent publicist. Never underestimate good positioning. Especially your own." loading="lazy" width="720" height="1280"></li>
+      <li><img src="/kit/assets/poster-3-mint-web.jpg" alt="Poster: Wrong turns have found some excellent restaurants. Remember that next time plans go sideways." loading="lazy" width="720" height="1280"></li>
+      <li><img src="/kit/assets/poster-4-red-web.jpg" alt="Poster: Not having a plan is technically keeping your options open. Very strategic of you." loading="lazy" width="720" height="1280"></li>
+      <li><img src="/kit/assets/poster-5-maps-web.jpg" alt="Poster: Sometimes I put my own address into Google Maps to enjoy how close I am to home. Nothing wrong with having a low threshold for delight." loading="lazy" width="720" height="1280"></li>
+      <li><img src="/kit/assets/poster-6-teal-web.jpg" alt="Poster: Being genuinely interested in other people makes you rather interesting yourself. A loophole, but a lovely one." loading="lazy" width="720" height="1280"></li>
+      <li><img src="/kit/assets/poster-7-turquoise-web.jpg" alt="Poster: The ultimate luxury isn't an escape. It's a life you actually want to come home to." loading="lazy" width="720" height="1280"></li>
+      <li><img src="/kit/assets/poster-8-purple-web.jpg" alt="Poster: You have absolutely no idea what you're doing. Neither did most people who changed the world." loading="lazy" width="720" height="1280"></li>
+    </ul>
+    <p class="note">It dresses up for the occasion too: Christmas, New Year's and Valentine's.</p>
+  </section>
+
+  <section class="block wrap cta" id="get">
+    <p class="big">Your daily dose of optimism.</p>
+    <a class="get inline" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
+    <p class="small">Free · iPhone · iOS 17 or later</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="wm" href="/"><span>thriving,</span><span>allegedly</span></a>
+    <nav aria-label="More">
+      <a href="/kit/">Media kit</a>
+      <a href="/support/">Support</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="mailto:hello@thrivingallegedly.com">Email us</a>
+    </nav>
+    <small>© 2026 Thriving Allegedly Pty Ltd</small>
+  </div>
+</footer>
 
 <script>
 
@@ -174,8 +284,8 @@
 
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(innerWidth * dpr);
-    canvas.height = Math.round(innerHeight * dpr);
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uSize, canvas.width, canvas.height);
   }
@@ -186,8 +296,14 @@
   function draw(now) {
     gl.uniform1f(uTime, reduceMotion ? restingTime : (now - start) / 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!reduceMotion) requestAnimationFrame(draw);
+    if (!reduceMotion && visible) requestAnimationFrame(draw);
   }
+  // Only animate while the opening screen is on view.
+  let visible = true;
+  new IntersectionObserver(([entry]) => {
+    const was = visible; visible = entry.isIntersecting;
+    if (visible && !was && !reduceMotion) requestAnimationFrame(draw);
+  }).observe(canvas);
 
   resize();
   addEventListener("resize", () => { resize(); if (reduceMotion) draw(0); });

@@ -26,77 +26,144 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
-  /* The app's opening screen: roaming lava on charcoal, the chrome wordmark,
-     and a line at the bottom. */
+  /* Home: the brand and download beside a phone running the app's own home and
+     reveal. The page itself is plain grey navy; the lava lives on the phone,
+     until the line is revealed. Below, what the app is and does. */
   :root {
     --charcoal: #1C2129;
+    --light: #FFF9EB;
     --yellow: #F4FF3D;
     --serif: "Instrument Serif", Georgia, serif;
     --display: Anton, Impact, "Arial Narrow", sans-serif;
-    --light: #FFF9EB;
+    --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
     --soft: color-mix(in srgb, var(--light) 66%, transparent);
     --line: color-mix(in srgb, var(--light) 14%, transparent);
     --card: color-mix(in srgb, var(--light) 5%, var(--charcoal));
+    --phone-h: min(780px, calc(100svh - 72px));
+    --phone-w: calc(var(--phone-h) * 0.4874);
   }
   * { box-sizing: border-box; }
   html { background: var(--charcoal); color-scheme: dark; }
-  body { margin: 0; background: var(--charcoal); color: var(--light); font: 17px/1.55 -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--charcoal); color: var(--light); font: 17px/1.55 var(--ui); -webkit-font-smoothing: antialiased; }
   ::selection { background: var(--yellow); color: var(--charcoal); }
-  /* The opening screen fills the first view; the page carries on below it. */
-  .hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
-  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  /* The chrome wordmark, rendered in Spline straight on, given life here: a slow
-     float with a slight turn, and a soft light sweeping across the letters. */
-  #logo { position: absolute; left: 50%; top: 46%; width: min(86vw, 88vh, 800px); aspect-ratio: 1326 / 643;
-    transform: translate(-50%, -50%); pointer-events: none; perspective: 900px; }
-  #logo .float { position: absolute; inset: 0; animation: float 7s ease-in-out infinite; }
-  #logo img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 12px rgba(28, 33, 41, 0.5)); }
-  #logo .sheen { position: absolute; inset: 0;
+  button { font: inherit; color: inherit; }
+  canvas { display: block; }
+  :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+  /* ---- Opening screen ---- */
+  .hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 560px) auto; align-items: center; justify-content: center;
+    gap: clamp(40px, 7vw, 120px); padding: 36px clamp(28px, 5vw, 80px); }
+  .intro { display: flex; flex-direction: column; gap: clamp(22px, 3.4vh, 36px); }
+  h1 { margin: 0; }
+  .wordmark { display: block; width: 100%; max-width: 540px; aspect-ratio: 1326 / 643; perspective: 900px; position: relative; }
+  .wordmark .float { position: absolute; inset: 0; animation: float 7s ease-in-out infinite; }
+  .wordmark img { width: 100%; height: 100%; display: block; }
+  .wordmark .sheen { position: absolute; inset: 0;
     -webkit-mask: url(/thriving-logo.png) center / 100% 100% no-repeat; mask: url(/thriving-logo.png) center / 100% 100% no-repeat;
     background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0) 58%) no-repeat;
     background-size: 250% 100%; mix-blend-mode: screen; animation: sheen 7s ease-in-out infinite; }
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotateY(-1.5deg) rotateX(0.6deg); }
-    50% { transform: translateY(-8px) rotateY(1.5deg) rotateX(-0.6deg); }
-  }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotateY(-1.5deg) rotateX(0.6deg); } 50% { transform: translateY(-8px) rotateY(1.5deg) rotateX(-0.6deg); } }
   @keyframes sheen { 0% { background-position: 110% 0; } 55%, 100% { background-position: -10% 0; } }
-  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* Get the app: the press kit's yellow button, with the App Store arrow. */
-  .get {
-    position: absolute; left: 50%; transform: translateX(-50%);
-    bottom: max(32px, calc(env(safe-area-inset-bottom, 0px) + 20px));
-    display: inline-flex; align-items: center; gap: 18px; white-space: nowrap;
-    background: var(--yellow); color: var(--charcoal); text-decoration: none;
-    border-radius: 999px; padding: 8px 8px 8px 26px;
-    font: 400 22px/1 Anton, Impact, "Arial Narrow", sans-serif; text-transform: uppercase;
-    outline: 1px dashed color-mix(in srgb, var(--charcoal) 85%, transparent); outline-offset: -4px;
-    box-shadow: 0 0 24px rgba(28, 33, 41, 0.45);
-  }
-  .get i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--charcoal); color: var(--yellow); font-style: normal; font-family: system-ui; }
-  .get:active { opacity: .72; }
-  /* The tagline, as words Google can read, just above the button. */
-  .tagline {
-    position: absolute; left: 0; right: 0; margin: 0; padding: 0 24px; text-align: center;
-    bottom: calc(max(32px, calc(env(safe-area-inset-bottom, 0px) + 20px)) + 82px);
-    font-family: var(--serif); font-style: italic; text-transform: uppercase;
-    font-size: clamp(22px, 5.6vw, 34px); line-height: 1.1; color: var(--yellow);
-    text-shadow: 0 0 10px rgba(28, 33, 41, 0.55), 0 0 4px rgba(28, 33, 41, 0.35);
-  }
-  .get:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
-  .get.inline { position: static; transform: none; }
+  .tagline { margin: 0; font: italic 400 clamp(28px, 3.2vw, 42px)/1.08 var(--serif); text-transform: uppercase; color: var(--yellow); }
+  .lede { margin: 0; color: var(--soft); max-width: 40ch; }
+  .get { display: flex; align-items: center; gap: 22px; }
+  .qr { flex: none; width: 112px; height: 112px; border-radius: 16px; background: var(--light); padding: 8px; }
+  .qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .get small { display: block; margin-top: 12px; color: var(--soft); font-size: 14px; }
+  /* The press kit's yellow button. */
+  .cta-btn { display: inline-flex; align-items: center; gap: 18px; white-space: nowrap; background: var(--yellow); color: var(--charcoal); text-decoration: none;
+    border-radius: 999px; padding: 8px 8px 8px 26px; font: 400 22px/1 var(--display); text-transform: uppercase;
+    outline: 1px dashed color-mix(in srgb, var(--charcoal) 85%, transparent); outline-offset: -4px; }
+  .cta-btn i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--charcoal); color: var(--yellow); font-style: normal; font-family: system-ui; }
+  .cta-btn:active { opacity: .72; }
+  .cta-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
 
-  /* Below the opening screen: the press kit's type and cards. */
+  /* ---- The phone ---- */
+  .device { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .phone { width: var(--phone-w); height: var(--phone-h); border-radius: calc(var(--phone-h) * 0.075); background: #0B0C0E; padding: calc(var(--phone-h) * 0.013);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #3A3D42; }
+  .screen { width: 100%; height: 100%; border-radius: calc(var(--phone-h) * 0.062); overflow: hidden; position: relative; }
+  .try { margin: 0; font: 800 12px/1 var(--ui); letter-spacing: .6px; text-transform: uppercase; color: var(--soft); }
+  /* The app, laid out at a real iPhone's size (393 × 852 pt) and scaled into the frame,
+     so its type and spacing are the app's own. */
+  #app { position: absolute; left: 0; top: 0; width: 393px; height: 852px; transform-origin: 0 0; overflow: hidden; background: var(--charcoal);
+    font-family: var(--ui); color: var(--light); user-select: none; -webkit-user-select: none; }
+  #lava, #camo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #camo { opacity: 0; transition: opacity .7s ease-in-out; }
+  #camo.on { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) { #camo.on { animation: melt 13s ease-in-out infinite alternate; } }
+  @keyframes melt { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.06) rotate(.6deg); } }
+  #dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
+  .status { position: absolute; left: 0; right: 0; top: 0; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0 46px;
+    font: 600 17px/1 var(--ui); z-index: 5; pointer-events: none; }
+  .status .bits { display: flex; gap: 6px; align-items: center; }
+  .island { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; z-index: 6; }
+
+  /* Liquid glass, as the app's chips and controls: a darker, blurred tint of
+     whatever is behind, a fine edge, white outline icons. */
+  .glass { background: rgba(0, 0, 0, 0.16); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+    border: 1px solid rgba(0, 0, 0, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.08); }
+  .circle { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; padding: 0; }
+  .circle svg { width: 24px; height: 24px; }
+  .circle b { font: 400 22px/1 var(--ui); letter-spacing: -.01em; }
+  .circle.small { width: 48px; height: 48px; }
+  .circle.small svg { width: 22px; height: 22px; }
+
+  .top { position: absolute; left: 20px; right: 20px; top: 62px; display: flex; justify-content: space-between; z-index: 4; transition: opacity .35s; }
+  .home-ui { position: absolute; left: 24px; right: 24px; bottom: 40px; display: flex; flex-direction: column; align-items: center; gap: 16px; transition: transform .22s ease-in .05s; z-index: 4; }
+  .home-ui.gone { transform: translateY(260px); }
+  .cue { font: 800 12px/1 var(--ui); letter-spacing: .6px; text-transform: uppercase; padding: 8px 0; color: var(--light); }
+  /* The Today's wisdom pill: neon, dashed edge, the arrow in a grey navy circle. */
+  .pill { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 28px; border-radius: 999px; cursor: pointer;
+    background: var(--yellow); color: var(--charcoal); border: 1px dashed rgba(28, 33, 41, 0.85); }
+  .pill span { font: 400 30px/1.1 var(--display); white-space: nowrap; }
+  .pill i { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--charcoal); display: grid; place-items: center; }
+
+  /* The poster: the Bold look. Anton headline, Instrument Serif punchline, left aligned. */
+  .poster { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .words { position: absolute; left: 30px; right: 30px; top: 45%; transform: translateY(-50%); }
+  .headline { margin: 0; font-family: var(--display); font-weight: 400; letter-spacing: -.02em; line-height: 1.14; }
+  .headline .w { display: inline-block; opacity: 0; }
+  .punch { margin: .6em 0 0; font: italic 400 22px/1.22 var(--serif); }
+  .punch .c { opacity: 0; }
+  /* The stacked signature shared posters carry, bottom left in the type's colour. */
+  .signature { position: absolute; left: 30px; bottom: 150px; font: 400 15px/.86 var(--display); text-transform: uppercase; opacity: 0; transition: opacity .5s; }
+  .signature.on { opacity: .7; }
+  .signature sup { font-size: .38em; vertical-align: 1.35em; margin-left: 1px; }
+
+  /* The controls, last to arrive. */
+  .after { opacity: 0; pointer-events: none; transition: opacity .45s ease-out, transform .45s ease-out; }
+  .after.shown { opacity: 1; pointer-events: auto; transform: none; }
+  .top.after { transform: translateY(-6px); }
+  .dock { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 4; transform: translateY(12px); }
+  .bar { display: flex; gap: 14px; }
+  .tray { display: none; gap: 6px; padding: 8px 12px; border-radius: 999px; }
+  .tray.open { display: flex; }
+  .tray button { width: 46px; height: 46px; border: 0; background: none; font-size: 30px; line-height: 1; cursor: pointer; padding: 0; border-radius: 50%; }
+  .tray button:active { transform: scale(.9); }
+  .colours { display: none; gap: 10px; padding: 10px; border-radius: 999px; }
+  .colours.open { display: flex; }
+  .swatch { width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer; border: 2px solid rgba(255, 255, 255, .35); display: grid; place-items: center; font: 400 18px/1 var(--display); }
+  .swatch[aria-pressed="true"] { border: 3px solid #fff; }
+  .pop { position: absolute; z-index: 7; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: pop 2.8s ease-out forwards; }
+  .pop span { font-size: 64px; line-height: 1; }
+  .pop em { font: 700 12px/1 var(--ui); font-style: normal; padding: 5px 9px; border-radius: 999px; color: #fff; }
+  @keyframes pop { 0% { transform: translateY(20px) scale(.4); opacity: 0; } 12% { transform: translateY(0) scale(1.08); opacity: 1; } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
+  .toast { position: absolute; left: 50%; top: 126px; transform: translateX(-50%); z-index: 8; width: max-content; max-width: 330px; text-align: center; padding: 12px 18px; border-radius: 22px;
+    font: 600 15px/1.2 var(--ui); color: #fff; animation: toast 2.4s ease forwards; }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -8px); } 12%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+  /* ---- Below the opening screen: the press kit's type and cards ---- */
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
   .block { padding-block: 104px; border-top: 1px solid var(--line); }
-  .block:first-child { border-top: 0; }
   .eyebrow { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; }
   .eyebrow em { font: italic 400 30px/1 var(--serif); color: var(--yellow); }
   h2 { margin: 0; font: 400 clamp(48px, 7vw, 96px)/.86 var(--display); text-transform: uppercase; letter-spacing: -.02em; }
-  .intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: end; }
+  .intro-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: end; }
   .big { margin: 0; font: italic 400 clamp(30px, 3.6vw, 46px)/1.08 var(--serif); }
   .big span { color: var(--yellow); }
-  .intro p.body { margin: 0 0 18px; color: var(--soft); max-width: 46ch; }
-  .intro p.no { margin: 0; font: italic 400 22px/1.25 var(--serif); color: var(--yellow); }
+  .intro-grid p.body { margin: 0 0 18px; color: var(--soft); max-width: 46ch; }
+  .intro-grid p.no { margin: 0; font: italic 400 22px/1.25 var(--serif); color: var(--yellow); }
   .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 48px; }
   .feature { background: var(--card); border-radius: 26px; padding: 30px 28px 28px; }
   .feature h3 { margin: 0 0 12px; font: 400 26px/1 var(--display); text-transform: uppercase; color: var(--yellow); }
@@ -115,35 +182,120 @@
   footer nav a { color: var(--light); text-decoration: none; font: 400 17px/1 var(--display); text-transform: uppercase; }
   footer nav a:hover { color: var(--yellow); }
   footer small { width: 100%; color: var(--soft); font-size: 13px; }
-  @media (max-width: 860px) {
+
+  @media (max-width: 900px) {
+    :root { --phone-w: min(86vw, 380px); --phone-h: calc(var(--phone-w) / 0.4874); }
+    .hero { grid-template-columns: 1fr; justify-items: center; align-content: start; min-height: 0; text-align: center; padding: 48px 22px 64px; gap: 44px; }
+    .intro { align-items: center; }
+    .wordmark { max-width: 86vw; }
+    .qr { display: none; }
+    .get { justify-content: center; }
     .wrap { padding: 0 22px; }
     .block { padding-block: 72px; }
-    .intro { grid-template-columns: 1fr; gap: 28px; }
+    .intro-grid { grid-template-columns: 1fr; gap: 28px; }
     .features { grid-template-columns: 1fr; }
     .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .posters img { border-radius: 14px; }
   }
-
   @media (prefers-reduced-motion: reduce) {
-    #logo .float { animation: none; }
-    #logo .sheen { display: none; }
+    .wordmark .float { animation: none; } .wordmark .sheen { display: none; }
+    .home-ui, .after, #dim, #camo { transition: none; }
   }
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header class="hero">
-  <canvas id="stage" aria-hidden="true"></canvas>
-  <div id="logo" aria-hidden="true"><div class="float"><img src="/thriving-logo.png" alt=""><div class="sheen"></div></div></div>
-  <h1>Thriving, allegedly</h1>
-  <p class="tagline">Your daily dose of optimism.</p>
-  <a class="get" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
+  <div class="intro">
+    <h1 class="wordmark"><span class="float"><img src="/thriving-logo.png" alt="Thriving, allegedly" width="1326" height="643"><span class="sheen" aria-hidden="true"></span></span></h1>
+    <p class="tagline">Your daily dose of optimism.</p>
+    <p class="lede">One original line a day, revealed with a tap and set as a poster you can make your own. Try today's on the phone.</p>
+    <div class="get">
+      <div class="qr"><img src="/app-store-qr.png" alt="QR code for the App Store" width="516" height="516"></div>
+      <div>
+        <a class="cta-btn" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
+        <small>Free · iPhone · iOS 17 or later</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="phone">
+      <div class="screen">
+        <div id="app" aria-label="Try the app" role="region">
+          <canvas id="lava" aria-hidden="true"></canvas>
+          <canvas id="camo" aria-hidden="true"></canvas>
+          <div id="dim"></div>
+          <div class="island" aria-hidden="true"></div>
+          <div class="status" aria-hidden="true">
+            <span>9:41</span>
+            <span class="bits">
+              <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg>
+            </span>
+          </div>
+
+          <!-- Home: Make it yours and On repeat, the cue and the pill. -->
+          <div class="top" id="home-top">
+            <button class="circle small glass" type="button" data-note="Your topics, reminders and look live here in the app." aria-label="Make it yours">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6z" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="circle small glass" type="button" data-note="Your saved lines live in On repeat." aria-label="On repeat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>
+            </button>
+          </div>
+          <div class="home-ui" id="home-ui">
+            <span class="cue" id="cue">Tap to reveal</span>
+            <button class="pill" id="reveal" type="button" aria-label="Today's wisdom">
+              <span>Today's wisdom</span>
+              <i aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4FF3D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>
+            </button>
+          </div>
+
+          <!-- The revealed poster. -->
+          <div class="poster" id="poster" hidden>
+            <div class="words"><p class="headline" id="headline"></p><p class="punch" id="punch"></p></div>
+          </div>
+          <div class="signature" id="signature" aria-hidden="true">Thriving,<br>allegedly<sup>™</sup></div>
+
+          <div class="top after" id="poster-top">
+            <button class="circle small glass" id="close" type="button" aria-label="Back to home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <button class="circle small glass" type="button" data-note="Not for me? The app finds you a better one." aria-label="More">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>
+            </button>
+          </div>
+          <div class="dock after" id="dock">
+            <div class="tray glass" id="tray" role="group" aria-label="Reactions"></div>
+            <div class="colours glass" id="colours" role="group" aria-label="Colours"></div>
+            <div class="bar">
+              <button class="circle glass" id="save" type="button" aria-label="Save to On repeat" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>
+              </button>
+              <button class="circle glass" id="share" type="button" aria-label="Share">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8.5 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/></svg>
+              </button>
+              <button class="circle glass" id="react" type="button" aria-label="React" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="9.2" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="M8.4 13.8a4.2 4.2 0 0 0 7.2 0"/></svg>
+              </button>
+              <button class="circle glass" id="aa" type="button" aria-label="Change colours" aria-expanded="false"><b>Aa</b></button>
+              <button class="circle glass" id="shuffle" type="button" aria-label="Shuffle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 9.5A7.6 7.6 0 0 0 5.4 8.2"/><path d="M4.8 14.5a7.6 7.6 0 0 0 13.8 1.3"/><path d="M19.6 4.8v4.8h-4.8M4.4 19.2v-4.8h4.8"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="try">Tap Today's wisdom to try it</p>
+  </div>
 </header>
 
 <main>
   <section class="block wrap" id="about">
     <div class="eyebrow"><em>01</em><h2>The app</h2></div>
-    <div class="intro">
+    <div class="intro-grid">
       <p class="big">One thought a day.<br><span>Tap to reveal.</span></p>
       <div>
         <p class="body">Thriving, allegedly is an independently made iPhone app that brings humour, warmth and a little irreverence to everyday encouragement. One original line a day, set as a poster you can personalise, keep or share.</p>
@@ -181,7 +333,7 @@
 
   <section class="block wrap cta" id="get">
     <p class="big">Your daily dose of optimism.</p>
-    <a class="get inline" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
+    <a class="cta-btn" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
     <p class="small">Free · iPhone · iOS 17 or later</p>
   </section>
 </main>
@@ -198,25 +350,47 @@
     <small>© 2026 Thriving Allegedly Pty Ltd</small>
   </div>
 </footer>
-
 <script>
+// ---- The try-it phone: the app's home (lava, Tap to reveal, Today's wisdom),
+// its calm reveal (the lava slows and dims, the poster blooms through, the
+// headline's lines rise, the punchline types, the controls come last), and the
+// revealed screen's controls: save, share, react, colours, shuffle. ----
 
-// Ported from the app's LavaLamp.metal: posterLava for the background.
-(function () {
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canvas = document.getElementById("stage");
+// Four lines from the press kit posters, with colour combos from the app (all AA).
+const LINES = [
+  ["Caviar is just fish eggs with an excellent publicist.", "Never underestimate good positioning. Especially your own."],
+  ["Wrong turns have found some excellent restaurants.", "Remember that next time plans go sideways."],
+  ["Not having a plan is technically keeping your options open.", "Very strategic of you."],
+  ["Being genuinely interested in other people makes you rather interesting yourself.", "A loophole, but a lovely one."],
+];
+const COMBOS = [
+  { bg: "#7A1CFF", fg: "#F4FF3D", name: "Violet and yellow" },
+  { bg: "#050570", fg: "#1FF487", name: "Navy and mint" },
+  { bg: "#1652FF", fg: "#D5F861", name: "Blue and lime" },
+  { bg: "#24F2D2", fg: "#6B13FF", name: "Aqua and purple" },
+];
+// The app's everyday reactions.
+const EMOJI = ["🔥", "🫠", "💯", "💖", "🙌", "🥂"];
+// Home's lava: the brand lava, lime and neon yellow on grey navy.
+const HOME = { base: "#1C2129", a: "#DFFF00", b: "#F4FF3D", c: "#F4FF3D", scale: 0.72 };
+
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const toHex = (c) => "#" + c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0")).join("");
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const smooth = (t) => t * t * (3 - 2 * t);
+const easeOut = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+const app = $("app");
+
+// ---- Lava: the app's lava shader, its colours as inputs. ----
+function makeLava(canvas) {
   const gl = canvas.getContext("webgl", { antialias: false });
-  if (!gl) return;
-
-  const vert = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
+  if (!gl) return null;
   const frag = `
     precision highp float;
-    uniform float time;
-    uniform vec2 size;
-    const vec3 base = vec3(0.110, 0.129, 0.161);
-    const vec3 lime = vec3(0.875, 1.0, 0.0);
-    const vec3 yellow = vec3(0.957, 1.0, 0.239);
-
+    uniform float time; uniform vec2 size; uniform float scale;
+    uniform vec3 base; uniform vec3 colA; uniform vec3 colB; uniform vec3 colC;
     float grain(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
     vec2 warp(vec2 q, float t){
       vec2 w = q;
@@ -227,18 +401,16 @@
       return w;
     }
     float bloom(vec2 q, vec2 c, vec2 r){ vec2 d = (q - c) / max(r, vec2(0.045)); return exp(-dot(d, d) * 1.7); }
-    // extent is the screen measured in its shorter side, so blobs keep the app's
-    // size on a wide screen instead of swamping it.
     vec2 roam(float t, vec2 extent, float sx, float sy, float px, float py){
       return extent * vec2(0.5 + 0.48 * sin(t * sx + px), 0.5 + 0.46 * sin(t * sy + py));
     }
-
-    vec3 lava(vec2 pos, float t){
+    void main(){
+      vec2 pos = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
       float side = min(size.x, size.y);
       vec2 aspect = size / side;
+      float t = time;
       vec2 q = warp(pos / side, t);
-      // Smaller blobs on a wide screen leave more charcoal showing.
-      float breathe = (1.0 + 0.18 * sin(t * 0.55)) * (size.x > size.y ? 0.8 : 1.0);
+      float breathe = (1.0 + 0.18 * sin(t * 0.55)) * scale;
       float a = bloom(q, roam(t, aspect, 0.34, 0.21, 0.0, 1.9), vec2(0.42, 0.48) * breathe)
               + bloom(q, roam(t, aspect, 0.27, 0.31, 2.6, 4.4), vec2(0.36, 0.42) * breathe)
               + bloom(q, roam(t, aspect, 0.39, 0.24, 3.7, 0.9), vec2(0.28, 0.34) * breathe);
@@ -249,67 +421,292 @@
               + bloom(q, roam(t, aspect, 0.42, 0.29, 0.6, 3.8), vec2(0.28, 0.30) * breathe);
       float total = a + b + c;
       float shape = smoothstep(0.12, 1.0, total);
-      vec3 blob = (lime * a + yellow * b + yellow * c) / max(total, 0.0001);
-      return mix(base, blob, shape);
-    }
-
-    void main(){
-      vec2 pos = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
-      // The lava starts from the app's moulded-together moment.
-      vec3 col = lava(pos, time + 14.0);
+      vec3 blob = (colA * a + colB * b + colC * c) / max(total, 0.0001);
+      vec3 col = mix(base, blob, shape);
       col += (grain(floor(pos * 1.35)) - 0.5) * 0.028;
-      col = clamp(col, 0.0, 1.0);
-      gl_FragColor = vec4(col, 1.0);
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
     }`;
-
-  function compile(type, src) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return s;
-  }
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, "p");
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const uTime = gl.getUniformLocation(prog, "time");
-  const uSize = gl.getUniformLocation(prog, "size");
-
-  function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
+  const u = (n) => gl.getUniformLocation(prog, n);
+  const U = { time: u("time"), size: u("size"), scale: u("scale"), base: u("base"), a: u("colA"), b: u("colB"), c: u("colC") };
+  const colours = { base: hex(HOME.base), a: hex(HOME.a), b: hex(HOME.b), c: hex(HOME.c) };
+  function resize(scale) {
+    const dpr = Math.min(devicePixelRatio || 1, 2) * scale;
+    canvas.width = Math.max(1, Math.round(393 * dpr));
+    canvas.height = Math.max(1, Math.round(852 * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uSize, canvas.width, canvas.height);
   }
-
-  // A posed still under Reduce Motion.
-  const restingTime = 2.2;
-  let start = performance.now();
-  function draw(now) {
-    gl.uniform1f(uTime, reduceMotion ? restingTime : (now - start) / 1000);
+  function draw(time) {
+    gl.uniform2f(U.size, canvas.width, canvas.height);
+    gl.uniform1f(U.time, time);
+    gl.uniform1f(U.scale, HOME.scale);
+    gl.uniform3fv(U.base, colours.base); gl.uniform3fv(U.a, colours.a); gl.uniform3fv(U.b, colours.b); gl.uniform3fv(U.c, colours.c);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!reduceMotion && visible) requestAnimationFrame(draw);
   }
-  // Only animate while the opening screen is on view.
-  let visible = true;
-  new IntersectionObserver(([entry]) => {
-    const was = visible; visible = entry.isIntersecting;
-    if (visible && !was && !reduceMotion) requestAnimationFrame(draw);
-  }).observe(canvas);
+  return { resize, draw };
+}
 
-  resize();
-  addEventListener("resize", () => { resize(); if (reduceMotion) draw(0); });
-  start = performance.now();
-  requestAnimationFrame(draw);
-})();
+// ---- Camo: the poster's print, drawn once per colour combo. Patches in three
+// tones of the background, a little of the type's colour in the lightest. ----
+function seeded(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function drawCamo(canvas, c, seed = 7) {
+  const w = canvas.width, h = canvas.height, g = canvas.getContext("2d");
+  const bg = hex(c.bg), fg = hex(c.fg);
+  const tones = [mix(bg, [0, 0, 0], 0.16), mix(bg, fg, 0.14), mix(bg, [1, 1, 1], 0.1)];
+  g.fillStyle = c.bg; g.fillRect(0, 0, w, h);
+  const rand = seeded(seed);
+  const unit = w / 393;
+  tones.forEach((tone, layer) => {
+    g.fillStyle = toHex(tone);
+    for (let i = 0; i < 26; i++) {
+      const cx = rand() * w, cy = rand() * h, r = (38 + rand() * 46) * unit * (1 - layer * 0.15);
+      const pts = [];
+      const n = 9;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2, rr = r * (0.6 + rand() * 0.6);
+        pts.push([cx + Math.cos(a) * rr * 1.35, cy + Math.sin(a) * rr]);
+      }
+      g.beginPath();
+      const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      let m = mid(pts[n - 1], pts[0]);
+      g.moveTo(m[0], m[1]);
+      for (let k = 0; k < n; k++) { const p = pts[k], q = pts[(k + 1) % n], mm = mid(p, q); g.quadraticCurveTo(p[0], p[1], mm[0], mm[1]); }
+      g.fill();
+    }
+  });
+  // Fine grain, as on the app's prints.
+  const img = g.getImageData(0, 0, w, h), d = img.data, gr = seeded(seed + 11);
+  for (let i = 0; i < d.length; i += 4) { const n = (gr() - 0.5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+}
+
+// ---- Fit the 393 × 852 pt screen into the frame. ----
+const lava = makeLava($("lava"));
+let scale = 1;
+function fit() {
+  const box = app.parentElement;
+  scale = box.clientWidth / 393;
+  app.style.transform = `scale(${scale})`;
+  app.style.height = `${box.clientHeight / scale}px`;
+  lava && lava.resize(scale);
+  const camo = $("camo"), dpr = Math.min(devicePixelRatio || 1, 2) * scale;
+  camo.width = Math.round(393 * dpr); camo.height = Math.round(852 * dpr);
+  drawCamo(camo, COMBOS[combo]);
+}
+
+// ---- State. ----
+let index = 0, combo = 0, saved = false;
+let clock = 0, lastNow = null, slowFrom = null, onScreen = true, timers = [];
+const later = (fn, s) => timers.push(setTimeout(fn, reduceMotion ? 0 : s * 1000));
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+function frame(now) {
+  // From the tap the lava eases down to a quarter speed over 0.4s, so it
+  // visibly slows before the poster blooms through.
+  if (lastNow !== null && !reduceMotion) {
+    let speed = 1;
+    if (slowFrom !== null) { const since = (now - slowFrom) / 1000; speed = since < 0.4 ? 1 - 0.75 * since / 0.4 : 0.25; }
+    clock += (now - lastNow) / 1000 * speed;
+  }
+  lastNow = now;
+  lava && lava.draw(reduceMotion ? 2.2 : clock + 14);
+  if (onScreen) requestAnimationFrame(frame); else lastNow = null;
+}
+new IntersectionObserver(([e]) => {
+  const was = onScreen; onScreen = e.isIntersecting;
+  if (onScreen && !was) requestAnimationFrame(frame);
+}).observe(app);
+
+// ---- Words: the headline in words (lines found from where they wrap), the punchline in letters. ----
+function setWords(line, sub) {
+  const h = $("headline"), p = $("punch"), c = COMBOS[combo];
+  const size = line.length <= 34 ? 50 : line.length <= 56 ? 44 : 38;
+  h.style.fontSize = size + "px";
+  h.style.color = p.style.color = $("signature").style.color = c.fg;
+  h.setAttribute("aria-label", line); p.setAttribute("aria-label", sub);
+  h.innerHTML = ""; p.innerHTML = "";
+  line.split(" ").forEach((word, i, all) => {
+    const s = document.createElement("span"); s.className = "w"; s.setAttribute("aria-hidden", "true"); s.textContent = word; h.appendChild(s);
+    if (i < all.length - 1) h.appendChild(document.createTextNode(" "));
+  });
+  [...sub].forEach((ch) => { const s = document.createElement("span"); s.className = "c"; s.setAttribute("aria-hidden", "true"); s.textContent = ch; p.appendChild(s); });
+}
+function riseHeadline() {
+  const words = [...document.querySelectorAll("#headline .w")];
+  const tops = [...new Set(words.map((w) => w.offsetTop))];
+  const total = 0.55, stagger = Math.min(0.07, (total - 0.3) / Math.max(tops.length - 1, 1));
+  const lineSeconds = total - stagger * (tops.length - 1), start = performance.now();
+  (function step(now) {
+    const sec = (now - start) / 1000;
+    words.forEach((w) => {
+      const local = reduceMotion ? 1 : easeOut((sec - tops.indexOf(w.offsetTop) * stagger) / lineSeconds);
+      w.style.opacity = local;
+      w.style.transform = `translateY(${(1 - local) * 12}px)`;
+      w.style.filter = local < 1 ? `blur(${(1 - local) * 6}px)` : "none";
+    });
+    if (sec < total + 0.05 && !reduceMotion) requestAnimationFrame(step);
+  })(start);
+}
+function typePunchline(done) {
+  const letters = [...document.querySelectorAll("#punch .c")];
+  const duration = Math.min(2.4, Math.max(0.9, letters.length * 0.042)), start = performance.now();
+  (function step(now) {
+    const typed = reduceMotion ? letters.length + 1 : (now - start) / 1000 / duration * letters.length;
+    letters.forEach((l, i) => { l.style.opacity = Math.min(1, Math.max(0, typed - i)); });
+    if (typed < letters.length + 1) requestAnimationFrame(step); else done();
+  })(start);
+}
+
+function showControls(on) {
+  ["poster-top", "dock"].forEach((id) => $(id).classList.toggle("shown", on));
+  $("signature").classList.toggle("on", on);
+}
+function closePanels() {
+  $("tray").classList.remove("open"); $("colours").classList.remove("open"); $("signature").style.visibility = "";
+  $("react").setAttribute("aria-expanded", "false"); $("aa").setAttribute("aria-expanded", "false");
+  $("react").innerHTML = smiley; $("aa").innerHTML = "<b>Aa</b>";
+}
+const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const smiley = $("react").innerHTML;
+const heartLine = $("save").innerHTML;
+const heartFull = heartLine.replace('fill="none"', 'fill="currentColor"');
+
+// ---- The reveal, on the app's beats. ----
+function reveal() {
+  clearTimers();
+  const [line, sub] = LINES[index];
+  $("reveal").disabled = true;
+  $("home-ui").classList.add("gone");
+  $("home-top").style.opacity = 0;
+  slowFrom = performance.now();
+  $("dim").style.transition = "opacity .2s ease-out"; $("dim").style.opacity = 0.4;
+  setWords(line, sub);
+  drawCamo($("camo"), COMBOS[combo], 7 + index * 13);
+  $("poster").hidden = false;
+  later(() => {
+    $("camo").classList.add("on");
+    $("dim").style.transition = "opacity .7s ease-in-out"; $("dim").style.opacity = 0;
+  }, 0.15);
+  later(riseHeadline, 1.1);
+  later(() => typePunchline(() => { slowFrom = null; later(() => showControls(true), 0.25); }), 2.0);
+}
+function backHome() {
+  clearTimers(); closePanels(); showControls(false);
+  index = (index + 1) % LINES.length; combo = (combo + 1) % COMBOS.length; saved = false; paintSave();
+  $("poster").hidden = true; $("camo").classList.remove("on");
+  $("home-ui").classList.remove("gone"); $("home-top").style.opacity = 1;
+  $("reveal").disabled = false; $("reveal").focus({ preventScroll: true });
+}
+// Shuffle: another line, straight away, as the app's one daily shuffle.
+function shuffle() {
+  clearTimers(); closePanels();
+  index = (index + 1) % LINES.length; saved = false; paintSave();
+  const [line, sub] = LINES[index];
+  setWords(line, sub); riseHeadline(); later(() => typePunchline(() => {}), 0.5);
+}
+function paintSave() {
+  $("save").innerHTML = saved ? heartFull : heartLine;
+  $("save").setAttribute("aria-pressed", String(saved));
+  $("save").setAttribute("aria-label", saved ? "Saved to On repeat" : "Save to On repeat");
+}
+function toast(text) {
+  app.querySelectorAll(".toast").forEach((t) => t.remove());
+  const t = document.createElement("div"); t.className = "toast glass"; t.setAttribute("role", "status"); t.textContent = text;
+  app.appendChild(t); setTimeout(() => t.remove(), 2500);
+}
+function popEmoji(symbol, from) {
+  const r = from.getBoundingClientRect(), a = app.getBoundingClientRect();
+  const p = document.createElement("div"); p.className = "pop";
+  p.innerHTML = `<span>${symbol}</span><em class="glass">you</em>`;
+  p.style.left = `${(r.left - a.left) / scale - 20}px`; p.style.top = `${(r.top - a.top) / scale - 130}px`;
+  app.appendChild(p); setTimeout(() => p.remove(), 2900);
+}
+
+// ---- Share: the poster as an image, story size, signature bottom left. ----
+async function share() {
+  const [line, sub] = LINES[index], c = COMBOS[combo];
+  const w = 1080, h = 1920, pad = 82;
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  drawCamo(cv, c, 7 + index * 13);
+  const g = cv.getContext("2d");
+  await Promise.all([document.fonts.load("100px Anton"), document.fonts.load("italic 60px 'Instrument Serif'")]);
+  const size = (line.length <= 34 ? 50 : line.length <= 56 ? 44 : 38) * (w / 393), sub2 = 22 * (w / 393);
+  const wrap = (text, font) => {
+    g.font = font; const out = []; let row = "";
+    text.split(" ").forEach((word) => { const t = row ? row + " " + word : word; if (g.measureText(t).width > w - pad * 2 && row) { out.push(row); row = word; } else row = t; });
+    out.push(row); return out;
+  };
+  const head = wrap(line, `${size}px Anton`), punch = wrap(sub, `italic ${sub2}px 'Instrument Serif'`);
+  let y = h * 0.45 - (head.length * size * 1.14 + sub2 * 0.6 + punch.length * sub2 * 1.22) / 2;
+  g.fillStyle = c.fg; g.textBaseline = "top";
+  g.font = `${size}px Anton`; head.forEach((r) => { g.fillText(r, pad, y); y += size * 1.14; });
+  y += sub2 * 0.6;
+  g.font = `italic ${sub2}px 'Instrument Serif'`; punch.forEach((r) => { g.fillText(r, pad, y); y += sub2 * 1.22; });
+  g.globalAlpha = 0.7; g.font = `${Math.round(w * 0.04)}px Anton`;
+  g.fillText("THRIVING,", pad, h - 230); g.fillText("ALLEGEDLY", pad, h - 230 + w * 0.036);
+  const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+  const file = new File([blob], "thriving-allegedly.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch (e) { /* closed the sheet */ }
+  } else {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Poster saved");
+  }
+}
+
+// ---- Wiring. ----
+EMOJI.forEach((e) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = e; b.setAttribute("aria-label", `React ${e}`);
+  b.addEventListener("click", () => popEmoji(e, b));
+  $("tray").appendChild(b);
+});
+COMBOS.forEach((c, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "swatch"; b.textContent = "Aa"; b.setAttribute("aria-label", c.name);
+  b.style.background = c.bg; b.style.color = c.fg;
+  b.addEventListener("click", () => {
+    combo = i;
+    document.querySelectorAll(".swatch").forEach((s, k) => s.setAttribute("aria-pressed", String(k === i)));
+    drawCamo($("camo"), c, 7 + index * 13);
+    $("headline").style.color = $("punch").style.color = $("signature").style.color = c.fg;
+  });
+  $("colours").appendChild(b);
+});
+$("react").addEventListener("click", () => {
+  const open = !$("tray").classList.contains("open");
+  closePanels();
+  if (open) { $("signature").style.visibility = "hidden"; $("tray").classList.add("open"); $("react").setAttribute("aria-expanded", "true"); $("react").innerHTML = cross; }
+});
+$("aa").addEventListener("click", () => {
+  const open = !$("colours").classList.contains("open");
+  closePanels();
+  if (open) {
+    document.querySelectorAll(".swatch").forEach((s, k) => s.setAttribute("aria-pressed", String(k === combo)));
+    $("signature").style.visibility = "hidden"; $("colours").classList.add("open"); $("aa").setAttribute("aria-expanded", "true"); $("aa").innerHTML = cross;
+  }
+});
+$("save").addEventListener("click", () => { saved = !saved; paintSave(); if (saved) toast("Saved to On repeat"); });
+$("share").addEventListener("click", share);
+$("shuffle").addEventListener("click", shuffle);
+$("reveal").addEventListener("click", reveal);
+$("close").addEventListener("click", backHome);
+app.querySelectorAll("[data-note]").forEach((b) => b.addEventListener("click", () => toast(b.dataset.note)));
+
+addEventListener("resize", fit);
+document.fonts.ready.then(fit);
+fit();
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>

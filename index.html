@@ -332,11 +332,13 @@
 
 // Four lines from the press kit posters, on four of the app's Vivid combos (all AA),
 // each with its camo exported from the app (assets/camo-N.jpg).
+// Each carries its id in the app's line list, so reactions here count towards the
+// same totals people see in the app.
 const LINES = [
-  ["Caviar is just fish eggs with an excellent publicist.", "Never underestimate good positioning. Especially your own."],
-  ["Wrong turns have found some excellent restaurants.", "Remember that next time plans go sideways."],
-  ["Not having a plan is technically keeping your options open.", "Very strategic of you."],
-  ["Being genuinely interested in other people makes you rather interesting yourself.", "A loophole, but a lovely one."],
+  ["Caviar is just fish eggs with an excellent publicist.", "Never underestimate good positioning. Especially your own.", "44fd1173-aed2-4896-849a-1546bae25c7c"],
+  ["Wrong turns have found some excellent restaurants.", "Remember that next time plans go sideways.", "64c56585-f118-45dd-9099-5d546cdd9b99"],
+  ["Not having a plan is technically keeping your options open.", "Very strategic of you.", "23a85dbe-9c68-53d5-a49d-a9001ae1ec35"],
+  ["Being genuinely interested in other people makes you rather interesting yourself.", "A loophole, but a lovely one.", "e19f7e7b-140c-4de8-96c6-d63f4894804a"],
 ];
 const COMBOS = [
   { bg: "#7A1FFF", fg: "#7DFFC4", camo: "/assets/camo-1.jpg", name: "Mint on violet" },
@@ -348,8 +350,53 @@ const COMBOS = [
 const camoImages = COMBOS.map((c, i) => { const img = new Image(); if (i === 0) img.src = c.camo; return img; });
 addEventListener("load", () => setTimeout(() => camoImages.forEach((img, i) => { if (!img.src) img.src = COMBOS[i].camo; }), 1500));
 function setCamo(i) { $("camo").src = COMBOS[i].camo; $("camo").style.background = COMBOS[i].bg; }
-// The app's everyday reactions.
-const EMOJI = ["🔥", "🫠", "💯", "💖", "🙌", "🥂"];
+// The app's everyday reactions; the live menu replaces these once it loads.
+let EMOJI = ["🔥", "🫠", "💯", "💖", "👏", "🙌"];
+
+// ---- Reactions: the app's own Supabase functions, so a reaction here is one more
+// in the count the app shows. One pick per visitor per line, as one per phone in the
+// app. Website picks are marked channel "website"; anywhere but the live site they
+// are marked debug, so previews never touch the real counts. ----
+const SUPABASE = "https://swtocyvlogbuylasalgk.supabase.co/rest/v1";
+const KEY = "sb_publishable_IKZ9MCZjBsYVGujiH3mMFg_oqlC40ZD";
+const LIVE = location.hostname === "thrivingallegedly.com";
+const visitor = (() => {
+  try {
+    let id = localStorage.getItem("ta.visitor");
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem("ta.visitor", id); }
+    return id;
+  } catch (e) { return crypto.randomUUID(); }
+})();
+const api = (path, body) => fetch(`${SUPABASE}/${path}`, {
+  method: body ? "POST" : "GET",
+  headers: { apikey: KEY, "Content-Type": "application/json" },
+  body: body ? JSON.stringify(body) : undefined,
+}).then((r) => (r.ok ? r.json().catch(() => null) : null)).catch(() => null);
+async function counts(lineId) {
+  const rows = await api("rpc/line_reaction_counts", { p_affirmation: lineId, p_install: visitor });
+  return Array.isArray(rows) ? rows : [];
+}
+async function react(lineId, emoji) {
+  await api("rpc/react_to_line", { p_affirmation: lineId, p_emoji: emoji, p_install: visitor, p_channel: "website", p_debug: !LIVE });
+  const row = (await counts(lineId)).find((r) => r.emoji === emoji);
+  return row ? Number(row.reactions) : 1;
+}
+function buildTray() {
+  $("tray").innerHTML = "";
+  EMOJI.forEach((e) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = e; b.setAttribute("aria-label", `React ${e}`);
+    b.addEventListener("click", async () => {
+      const pop = popEmoji(e, b);
+      const total = await react(LINES[index][2], e);
+      const others = Math.max(0, total - 1);
+      pop.querySelector("em").textContent = others ? `you + ${others} other${others === 1 ? "" : "s"}` : "you";
+    });
+    $("tray").appendChild(b);
+  });
+}
+api("emoji_options?select=emoji&occasion=is.null").then((rows) => {
+  if (Array.isArray(rows) && rows.length) { EMOJI = rows.map((r) => r.emoji).slice(0, 6); buildTray(); }
+});
 // Home's lava: the brand lava, lime and neon yellow on grey navy.
 const HOME = { base: "#1C2129", a: "#DFFF00", b: "#F4FF3D", c: "#F4FF3D", scale: 0.72 };
 
@@ -557,6 +604,7 @@ function popEmoji(symbol, from) {
   p.innerHTML = `<span>${symbol}</span><em class="glass">you</em>`;
   p.style.left = `${(r.left - a.left) / scale - 20}px`; p.style.top = `${(r.top - a.top) / scale - 130}px`;
   app.appendChild(p); setTimeout(() => p.remove(), 2900);
+  return p;
 }
 
 // ---- Share: the poster as an image, story size, signature bottom left. ----
@@ -600,11 +648,7 @@ async function share() {
 }
 
 // ---- Wiring. ----
-EMOJI.forEach((e) => {
-  const b = document.createElement("button"); b.type = "button"; b.textContent = e; b.setAttribute("aria-label", `React ${e}`);
-  b.addEventListener("click", () => popEmoji(e, b));
-  $("tray").appendChild(b);
-});
+buildTray();
 COMBOS.forEach((c, i) => {
   const b = document.createElement("button"); b.type = "button"; b.className = "swatch"; b.textContent = "Aa"; b.setAttribute("aria-label", c.name);
   b.style.background = c.bg; b.style.color = c.fg;

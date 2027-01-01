@@ -239,15 +239,7 @@
             </span>
           </div>
 
-          <!-- Home: Make it yours and On repeat, the cue and the pill. -->
-          <div class="top" id="home-top">
-            <button class="circle small glass" type="button" data-note="Your topics, reminders and look live here in the app." aria-label="Make it yours">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6z" stroke-linejoin="round"/></svg>
-            </button>
-            <button class="circle small glass" type="button" data-note="Your saved lines live in On repeat." aria-label="On repeat">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>
-            </button>
-          </div>
+          <!-- Home: the cue and the pill. -->
           <div class="home-ui" id="home-ui">
             <span class="cue" id="cue">Tap to reveal</span>
             <button class="pill" id="reveal" type="button" aria-label="Today's wisdom">
@@ -274,9 +266,6 @@
             <div class="tray glass" id="tray" role="group" aria-label="Reactions"></div>
             <div class="colours glass" id="colours" role="group" aria-label="Colours"></div>
             <div class="bar">
-              <button class="circle glass" id="save" type="button" aria-label="Save to On repeat" aria-pressed="false">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>
-              </button>
               <button class="circle glass" id="share" type="button" aria-label="Share">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8.5 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/></svg>
               </button>
@@ -284,9 +273,6 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="9.2" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="M8.4 13.8a4.2 4.2 0 0 0 7.2 0"/></svg>
               </button>
               <button class="circle glass" id="aa" type="button" aria-label="Change colours" aria-expanded="false"><b>Aa</b></button>
-              <button class="circle glass" id="shuffle" type="button" aria-label="Shuffle">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 9.5A7.6 7.6 0 0 0 5.4 8.2"/><path d="M4.8 14.5a7.6 7.6 0 0 0 13.8 1.3"/><path d="M19.6 4.8v4.8h-4.8M4.4 19.2v-4.8h4.8"/></svg>
-              </button>
             </div>
           </div>
         </div>
@@ -357,7 +343,7 @@
 // ---- The try-it phone: the app's home (lava, Tap to reveal, Today's wisdom),
 // its calm reveal (the lava slows and dims, the poster blooms through, the
 // headline's lines rise, the punchline types, the controls come last), and the
-// revealed screen's controls: save, share, react, colours, shuffle. ----
+// revealed screen's controls: share, react and colours. ----
 
 // Four lines from the press kit posters, on four of the app's Vivid combos (all AA),
 // each with its camo exported from the app (assets/camo-N.jpg).
@@ -477,7 +463,7 @@ function fit() {
 }
 
 // ---- State. ----
-let index = 0, combo = 0, saved = false;
+let index = 0, combo = 0;
 let clock = 0, lastNow = null, slowFrom = null, onScreen = true, timers = [];
 const later = (fn, s) => timers.push(setTimeout(fn, reduceMotion ? 0 : s * 1000));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
@@ -550,8 +536,6 @@ function closePanels() {
 }
 const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const smiley = $("react").innerHTML;
-const heartLine = $("save").innerHTML;
-const heartFull = heartLine.replace('fill="none"', 'fill="currentColor"');
 
 // ---- The reveal, on the app's beats. ----
 function reveal() {
@@ -559,7 +543,6 @@ function reveal() {
   const [line, sub] = LINES[index];
   $("reveal").disabled = true;
   $("home-ui").classList.add("gone");
-  $("home-top").style.opacity = 0;
   slowFrom = performance.now();
   $("dim").style.transition = "opacity .2s ease-out"; $("dim").style.opacity = 0.4;
   setWords(line, sub);
@@ -574,22 +557,10 @@ function reveal() {
 }
 function backHome() {
   clearTimers(); closePanels(); showControls(false);
-  index = (index + 1) % LINES.length; combo = (combo + 1) % COMBOS.length; saved = false; paintSave();
+  index = (index + 1) % LINES.length; combo = (combo + 1) % COMBOS.length;
   $("poster").hidden = true; $("camo").classList.remove("on");
-  $("home-ui").classList.remove("gone"); $("home-top").style.opacity = 1;
+  $("home-ui").classList.remove("gone");
   $("reveal").disabled = false; $("reveal").focus({ preventScroll: true });
-}
-// Shuffle: another line, straight away, as the app's one daily shuffle.
-function shuffle() {
-  clearTimers(); closePanels();
-  index = (index + 1) % LINES.length; saved = false; paintSave();
-  const [line, sub] = LINES[index];
-  setWords(line, sub); riseHeadline(); later(() => typePunchline(() => {}), 0.5);
-}
-function paintSave() {
-  $("save").innerHTML = saved ? heartFull : heartLine;
-  $("save").setAttribute("aria-pressed", String(saved));
-  $("save").setAttribute("aria-label", saved ? "Saved to On repeat" : "Save to On repeat");
 }
 function toast(text) {
   app.querySelectorAll(".toast").forEach((t) => t.remove());
@@ -674,9 +645,7 @@ $("aa").addEventListener("click", () => {
     $("signature").style.visibility = "hidden"; $("colours").classList.add("open"); $("aa").setAttribute("aria-expanded", "true"); $("aa").innerHTML = cross;
   }
 });
-$("save").addEventListener("click", () => { saved = !saved; paintSave(); if (saved) toast("Saved to On repeat"); });
 $("share").addEventListener("click", share);
-$("shuffle").addEventListener("click", shuffle);
 $("reveal").addEventListener("click", reveal);
 $("close").addEventListener("click", backHome);
 app.querySelectorAll("[data-note]").forEach((b) => b.addEventListener("click", () => toast(b.dataset.note)));

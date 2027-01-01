@@ -77,6 +77,10 @@
   .cta-btn i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--charcoal); color: var(--yellow); font-style: normal; font-family: system-ui; }
   .cta-btn:active { opacity: .72; }
   .cta-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+  /* Apple's own badge, as supplied, at a comfortable size (Apple's minimum is 40pt tall). */
+  .store { display: inline-block; line-height: 0; border-radius: 12px; }
+  .store img { display: block; height: 60px; width: auto; }
+  .store:active { opacity: .72; }
 
   /* ---- The phone ---- */
   .device { display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -213,7 +217,7 @@
     <div class="get">
       <div class="qr"><img src="/app-store-qr.png" alt="QR code for the App Store" width="516" height="516"></div>
       <div>
-        <a class="cta-btn" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
+        <a class="store" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="180" height="60"></a>
         <small>Free · iPhone · iOS 17 or later</small>
       </div>
     </div>
@@ -332,7 +336,7 @@
 
   <section class="block wrap cta" id="get">
     <p class="big">Your daily dose of optimism.</p>
-    <a class="cta-btn" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8">Get it on the App Store <i aria-hidden="true">↗</i></a>
+    <a class="store" href="https://apps.apple.com/au/app/thriving-allegedly/id6829671174?pt=129724748&amp;ct=website&amp;mt=8"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="180" height="60"></a>
     <p class="small">Free · iPhone · iOS 17 or later</p>
   </section>
 </main>

@@ -125,21 +125,16 @@
   .pill i { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--charcoal); display: grid; place-items: center; }
 
   /* The poster: the Bold look. Anton headline, Instrument Serif punchline, left aligned. */
-  .poster { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .poster { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
   .words { position: absolute; left: 30px; right: 30px; top: 45%; transform: translateY(-50%); }
   .headline { margin: 0; font-family: var(--display); font-weight: 400; letter-spacing: -.02em; line-height: 1.24; }
   .headline .w { display: inline-block; opacity: 0; }
   .punch { margin: .5em 0 0; font: italic 400 28px/1.18 var(--serif); }
   .punch .c { opacity: 0; }
-  /* The stacked signature shared posters carry, bottom left in the type's colour. */
-  .signature { position: absolute; left: 30px; bottom: 150px; font: 400 15px/.86 var(--display); text-transform: uppercase; opacity: 0; transition: opacity .5s; }
-  .signature.on { opacity: .7; }
-  .signature sup { font-size: .38em; vertical-align: 1.35em; margin-left: 1px; }
 
   /* The controls, last to arrive. */
   .after { opacity: 0; pointer-events: none; transition: opacity .45s ease-out, transform .45s ease-out; }
   .after.shown { opacity: 1; pointer-events: auto; transform: none; }
-  .top.after { transform: translateY(-6px); }
   .dock { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 4; transform: translateY(12px); }
   .bar { display: flex; gap: 14px; }
   .tray { display: none; gap: 6px; padding: 8px 12px; border-radius: 999px; }
@@ -251,16 +246,6 @@
           <!-- The revealed poster. -->
           <div class="poster" id="poster" hidden>
             <div class="words"><p class="headline" id="headline"></p><p class="punch" id="punch"></p></div>
-          </div>
-          <div class="signature" id="signature" aria-hidden="true">Thriving,<br>allegedly<sup>™</sup></div>
-
-          <div class="top after" id="poster-top">
-            <button class="circle small glass" id="close" type="button" aria-label="Back to home">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
-            <button class="circle small glass" type="button" data-note="Not for me? The app finds you a better one." aria-label="More">
-              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>
-            </button>
           </div>
           <div class="dock after" id="dock">
             <div class="tray glass" id="tray" role="group" aria-label="Reactions"></div>
@@ -490,7 +475,7 @@ function setWords(line, sub) {
   const h = $("headline"), p = $("punch"), c = COMBOS[combo];
   const size = line.length <= 34 ? 50 : line.length <= 56 ? 44 : 38;
   h.style.fontSize = size + "px";
-  h.style.color = p.style.color = $("signature").style.color = c.fg;
+  h.style.color = p.style.color = c.fg;
   h.setAttribute("aria-label", line); p.setAttribute("aria-label", sub);
   h.innerHTML = ""; p.innerHTML = "";
   line.split(" ").forEach((word, i, all) => {
@@ -526,11 +511,10 @@ function typePunchline(done) {
 }
 
 function showControls(on) {
-  ["poster-top", "dock"].forEach((id) => $(id).classList.toggle("shown", on));
-  $("signature").classList.toggle("on", on);
+  $("dock").classList.toggle("shown", on);
 }
 function closePanels() {
-  $("tray").classList.remove("open"); $("colours").classList.remove("open"); $("signature").style.visibility = "";
+  $("tray").classList.remove("open"); $("colours").classList.remove("open");
   $("react").setAttribute("aria-expanded", "false"); $("aa").setAttribute("aria-expanded", "false");
   $("react").innerHTML = smiley; $("aa").innerHTML = "<b>Aa</b>";
 }
@@ -560,7 +544,7 @@ function backHome() {
   index = (index + 1) % LINES.length; combo = (combo + 1) % COMBOS.length;
   $("poster").hidden = true; $("camo").classList.remove("on");
   $("home-ui").classList.remove("gone");
-  $("reveal").disabled = false; $("reveal").focus({ preventScroll: true });
+  $("reveal").disabled = false;
 }
 function toast(text) {
   app.querySelectorAll(".toast").forEach((t) => t.remove());
@@ -628,26 +612,27 @@ COMBOS.forEach((c, i) => {
     combo = i;
     document.querySelectorAll(".swatch").forEach((s, k) => s.setAttribute("aria-pressed", String(k === i)));
     setCamo(i);
-    $("headline").style.color = $("punch").style.color = $("signature").style.color = c.fg;
+    $("headline").style.color = $("punch").style.color = c.fg;
   });
   $("colours").appendChild(b);
 });
 $("react").addEventListener("click", () => {
   const open = !$("tray").classList.contains("open");
   closePanels();
-  if (open) { $("signature").style.visibility = "hidden"; $("tray").classList.add("open"); $("react").setAttribute("aria-expanded", "true"); $("react").innerHTML = cross; }
+  if (open) { $("tray").classList.add("open"); $("react").setAttribute("aria-expanded", "true"); $("react").innerHTML = cross; }
 });
 $("aa").addEventListener("click", () => {
   const open = !$("colours").classList.contains("open");
   closePanels();
   if (open) {
     document.querySelectorAll(".swatch").forEach((s, k) => s.setAttribute("aria-pressed", String(k === combo)));
-    $("signature").style.visibility = "hidden"; $("colours").classList.add("open"); $("aa").setAttribute("aria-expanded", "true"); $("aa").innerHTML = cross;
+    $("colours").classList.add("open"); $("aa").setAttribute("aria-expanded", "true"); $("aa").innerHTML = cross;
   }
 });
 $("share").addEventListener("click", share);
 $("reveal").addEventListener("click", reveal);
-$("close").addEventListener("click", backHome);
+// No buttons at the top, as asked: a tap on the poster itself goes back to home.
+$("poster").addEventListener("click", () => { if ($("dock").classList.contains("shown")) backHome(); });
 app.querySelectorAll("[data-note]").forEach((b) => b.addEventListener("click", () => toast(b.dataset.note)));
 
 addEventListener("resize", fit);

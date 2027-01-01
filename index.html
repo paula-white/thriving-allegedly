@@ -129,7 +129,7 @@
   .words { position: absolute; left: 30px; right: 30px; top: 45%; transform: translateY(-50%); }
   .headline { margin: 0; font-family: var(--display); font-weight: 400; letter-spacing: -.02em; line-height: 1.14; }
   .headline .w { display: inline-block; opacity: 0; }
-  .punch { margin: .6em 0 0; font: italic 400 22px/1.22 var(--serif); }
+  .punch { margin: .5em 0 0; font: italic 400 28px/1.18 var(--serif); }
   .punch .c { opacity: 0; }
   /* The stacked signature shared posters carry, bottom left in the type's colour. */
   .signature { position: absolute; left: 30px; bottom: 150px; font: 400 15px/.86 var(--display); text-transform: uppercase; opacity: 0; transition: opacity .5s; }
@@ -590,7 +590,7 @@ async function share() {
     g.drawImage(print, (w - print.naturalWidth * k) / 2, (h - print.naturalHeight * k) / 2, print.naturalWidth * k, print.naturalHeight * k);
   }
   await Promise.all([document.fonts.load("100px Anton"), document.fonts.load("italic 60px 'Instrument Serif'")]);
-  const size = (line.length <= 34 ? 50 : line.length <= 56 ? 44 : 38) * (w / 393), sub2 = 22 * (w / 393);
+  const size = (line.length <= 34 ? 50 : line.length <= 56 ? 44 : 38) * (w / 393), sub2 = 28 * (w / 393);
   const wrap = (text, font) => {
     g.font = font; const out = []; let row = "";
     text.split(" ").forEach((word) => { const t = row ? row + " " + word : word; if (g.measureText(t).width > w - pad * 2 && row) { out.push(row); row = word; } else row = t; });
